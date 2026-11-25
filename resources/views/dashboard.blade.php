@@ -490,6 +490,20 @@
                                     </div>
                                 </div>
 
+                                <fieldset class="mb-3">
+                                    <legend class="fs-14 text-secondary mb-2">{{ __('attendance.work_form') }}</legend>
+                                    <div class="btn-group w-100" role="group" aria-label="{{ __('attendance.work_form') }}">
+                                        <input type="radio" class="btn-check" name="work_form" id="checkInWorkFormWfo" value="WFO" checked>
+                                        <label class="btn btn-outline-secondary work-form-option" for="checkInWorkFormWfo">WFO</label>
+                                        <input type="radio" class="btn-check" name="work_form" id="checkInWorkFormWfa" value="WFA">
+                                        <label class="btn btn-outline-secondary work-form-option" for="checkInWorkFormWfa">WFA</label>
+                                    </div>
+                                </fieldset>
+                                <div class="mb-3">
+                                    <label for="checkInNotes" class="form-label fs-14 text-secondary">{{ __('attendance.notes') }}</label>
+                                    <textarea class="form-control" id="checkInNotes" name="notes" rows="2" maxlength="2000"></textarea>
+                                </div>
+
                                 <!-- Map Location Section for Check In -->
                                 <div class="mb-3">
                                     <div class="row">
@@ -640,6 +654,20 @@
 
                                 <input type="hidden" name="is_work_outside" value="0">
 
+                                <fieldset class="mb-3">
+                                    <legend class="fs-14 text-secondary mb-2">{{ __('attendance.work_form') }}</legend>
+                                    <div class="btn-group w-100" role="group" aria-label="{{ __('attendance.work_form') }}">
+                                        <input type="radio" class="btn-check" name="work_form" id="checkOutWorkFormWfo" value="WFO" checked>
+                                        <label class="btn btn-outline-secondary work-form-option" for="checkOutWorkFormWfo">WFO</label>
+                                        <input type="radio" class="btn-check" name="work_form" id="checkOutWorkFormWfa" value="WFA">
+                                        <label class="btn btn-outline-secondary work-form-option" for="checkOutWorkFormWfa">WFA</label>
+                                    </div>
+                                </fieldset>
+                                <div class="mb-3">
+                                    <label for="checkOutNotes" class="form-label fs-14 text-secondary">{{ __('attendance.notes') }}</label>
+                                    <textarea class="form-control" id="checkOutNotes" name="notes" rows="2" maxlength="2000"></textarea>
+                                </div>
+
                                 <div class="mb-3">
 
                                     <div class="row">
@@ -784,6 +812,14 @@
                                         {{ $shiftTime }}
                                     </div>
                                 </div>
+                                <div class="checkin-detail-row">
+                                    <div class="checkin-detail-label">{{ __('attendance.work_form') }}</div>
+                                    <div class="checkin-detail-value">{{ $firstCheckin->work_form ?: 'WFO' }}</div>
+                                </div>
+                                <div class="checkin-detail-row">
+                                    <div class="checkin-detail-label">{{ __('attendance.notes') }}</div>
+                                    <div class="checkin-detail-value">{{ $firstCheckin->notes ?: '-' }}</div>
+                                </div>
                             </div>
 
                             @if ($attendanceTrackingCheckins->count() > 1)
@@ -902,6 +938,18 @@
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div class="fs-14 text-secondary">{{ __('general.shift_colon') }}</div>
                                     <div class="fs-14">{{ $shiftTime }}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.work_form') }}</div>
+                                    <div class="fs-14">{{ $atendanceTrackingCheckout->work_form ?: 'WFO' }}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.notes') }}</div>
+                                    <div class="fs-14 text-end">{{ $atendanceTrackingCheckout->notes ?: '-' }}</div>
                                 </div>
                             </div>
 

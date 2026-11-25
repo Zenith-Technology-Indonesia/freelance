@@ -23,6 +23,8 @@ return [
     'check_out_label' => 'Check Out',
     'work_duration' => 'Work Duration',
     'note' => 'Note',
+    'notes' => 'Notes',
+    'work_form' => 'Work Form',
     'edit' => 'Edit',
     'cancel' => 'Cancel',
     'submit' => 'Submit',

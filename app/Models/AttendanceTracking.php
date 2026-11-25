@@ -12,6 +12,8 @@ class AttendanceTracking extends Model
     protected $fillable = [
         'attendance_id',
         'type',
+        'work_form',
+        'notes',
         'location',
         'image',
         'date_time',

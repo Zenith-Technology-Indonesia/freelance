@@ -23,6 +23,8 @@ return [
     'check_out_label' => 'Check Out',
     'work_duration' => 'Durasi Kerja',
     'note' => 'Catatan',
+    'notes' => 'Catatan',
+    'work_form' => 'Mode Kerja',
     'edit' => 'Ubah',
     'cancel' => 'Batal',
     'submit' => 'Kirim',

@@ -911,6 +911,13 @@
     color: #fdfeff !important;
 }
 
+.btn-check:checked + .work-form-option,
+.btn-check:checked + .work-form-option:hover {
+    color: #fff;
+    background-color: #444;
+    border-color: #444;
+}
+
 .text-center.mb-4 {
     display: flex;
     flex-direction: column;

@@ -288,6 +288,18 @@
                                     <div class="fs-14">{{ $shiftTime }}</div>
                                 </div>
                             </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.work_form') }}</div>
+                                    <div class="fs-14">{{ $firstCheckin->work_form ?: 'WFO' }}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.notes') }}</div>
+                                    <div class="fs-14 text-end">{{ $firstCheckin->notes ?: '-' }}</div>
+                                </div>
+                            </div>
 
                             @if ($atendanceTrackingCheckin->count() > 1)
                                 <div class="checkpoint-detail-card">
@@ -416,6 +428,18 @@
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div class="fs-14 text-secondary">{{ __('general.shift_colon') }}</div>
                                     <div class="fs-14">{{ $shiftTime }}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.work_form') }}</div>
+                                    <div class="fs-14">{{ $atendanceTrackingCheckout->work_form ?: 'WFO' }}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fs-14 text-secondary">{{ __('attendance.notes') }}</div>
+                                    <div class="fs-14 text-end">{{ $atendanceTrackingCheckout->notes ?: '-' }}</div>
                                 </div>
                             </div>
 

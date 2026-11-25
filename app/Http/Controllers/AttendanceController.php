@@ -569,6 +569,8 @@ class AttendanceController extends Controller
                 'latitudeCheckIn' => 'required|numeric|between:-90,90',
                 'longitudeCheckIn' => 'required|numeric|between:-180,180',
                 'photo_checkin' => 'required|image|mimes:jpeg,png,jpg|max:10048',
+                'work_form' => 'sometimes|required|in:WFO,WFA',
+                'notes' => 'nullable|string|max:2000',
             ]);
 
             //$request->hasFile('photo_checkin');
@@ -764,6 +766,8 @@ class AttendanceController extends Controller
             $attendanceTracking = AttendanceTracking::create([
                 'attendance_id' => $attendanceId,
                 'type' => 'check_in',
+                'work_form' => $request->input('work_form', 'WFO'),
+                'notes' => $request->input('notes'),
                 'location' => $location,
                 'device' => DeviceHelper::getDeviceFromRequest($request),
                 'image' => $imageArray,
@@ -875,6 +879,8 @@ class AttendanceController extends Controller
                 'latitudeCheckOut' => 'required|numeric|between:-90,90',
                 'longitudeCheckOut' => 'required|numeric|between:-180,180',
                 'photo_checkout' => 'required|image|mimes:jpeg,png,jpg|max:10048',
+                'work_form' => 'sometimes|required|in:WFO,WFA',
+                'notes' => 'nullable|string|max:2000',
             ]);
 
             //$request->hasFile('photo_checkin');
@@ -1131,6 +1137,8 @@ class AttendanceController extends Controller
 
                 $attendanceTracking->update([
                     'date_time' => $now,
+                    'work_form' => $request->input('work_form', 'WFO'),
+                    'notes' => $request->input('notes'),
                     'device' => DeviceHelper::getDeviceFromRequest($request),
                     'location' => $location,
                     'image' => $imageArray,
@@ -1141,6 +1149,8 @@ class AttendanceController extends Controller
                 $attendanceTracking = AttendanceTracking::create([
                     'attendance_id' => $attendanceId,
                     'type' => 'check_out',
+                    'work_form' => $request->input('work_form', 'WFO'),
+                    'notes' => $request->input('notes'),
                     'location' => $location, // Set null dulu sesuai permintaan
                     'device' => DeviceHelper::getDeviceFromRequest($request), // Simpan device awal
                     'image' => $imageArray, // Simpan juga di attendance_trackings
