@@ -249,7 +249,7 @@
                                 <p><strong>{{ __('employee.partner') }}:</strong> <span id="detailDepartment"></span></p>
                                 <p><strong>{{ __('employee.site') }}:</strong> <span id="detailDivision"></span></p>
                                 <p><strong>{{ __('employee.job') }}:</strong> <span id="detailJob"></span></p>
-                                <p><strong>{{ __('employee.hire_date_col') }}:</strong> <span id="detailHireDate"></span></p>
+                                <p><strong>{{ __('employee.hire_date_colon') }}</strong> <span id="detailHireDate"></span></p>
                                 <p><strong>{{ __('employee.grade') }}:</strong> <span id="detailGrade"></span></p>
                                 <p><strong>{{ __('employee.office') }}:</strong> <span id="detailOffice"></span></p>
                                 <p><strong>{{ __('employee.status') }}:</strong> <span id="detailStatus"></span></p>
