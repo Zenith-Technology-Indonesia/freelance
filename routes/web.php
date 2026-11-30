@@ -35,6 +35,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\EmployeeCalendarController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\AttendanceTrackingController;
+use App\Http\Controllers\AttendanceListController;
 use App\Http\Controllers\WeekdayOffController;
 
 use App\Http\Controllers\DashboardController;
@@ -273,6 +274,12 @@ Route::middleware('auth', 'management')->group(function () {
     Route::get('/attendance_tracking/get-attendance-detail', [AttendanceTrackingController::class, 'getAttendanceDetail'])->name('attendance_tracking.getAttendanceDetail');
     Route::get('/attendance_tracking/export-attendance-monthly/attendance_{year}_{month}.xlsx', [AttendanceTrackingController::class, 'exportAttendanceMonthly'])->name('attendance_tracking.exportAttendanceMonthly');
     Route::post('/attendance_tracking/edit-employee-attendance', [AttendanceTrackingController::class, 'editEmployeeAttendance'])->name('attendance_tracking.editEmployeeAttendance');
+
+    Route::get('/attendance-list', [AttendanceListController::class, 'showPage'])->name('attendance-list');
+    Route::get('/attendance-list/data', [AttendanceListController::class, 'getData'])->name('attendance-list.data');
+    Route::get('/attendance-list/export', [AttendanceListController::class, 'export'])->name('attendance-list.export');
+    Route::post('/attendance-list/photographic-evidence', [AttendanceListController::class, 'savePhotographicEvidence'])
+        ->name('attendance-list.photographic-evidence');
 
     Route::middleware('superadmin')->group(function () {
         Route::get('/settings', [SettingsController::class, 'showSettingsPage'])->name('settings');

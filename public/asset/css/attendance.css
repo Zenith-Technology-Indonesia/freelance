@@ -708,7 +708,7 @@
     width: 86px;
     border-radius: 8px;
     background-color: #EBDEDE;
-    margin-right: 25px;
+    margin-right: 0;
     cursor: pointer;
     transition: all 0.3s;
 }
@@ -718,6 +718,7 @@
 }
 
 .box-overtime{
+    display: block;
     height: 86px;
     width: 86px;
     border-radius: 8px;
@@ -726,8 +727,23 @@
     transition: all 0.3s;
 }
 
+.attendance-list-button{
+    flex-shrink: 0;
+    background-color: #dcebdc;
+    padding: 8px;
+}
+
+.attendance-list-button:hover{
+    background-color: #cfe2cf;
+}
+
 .box-overtime:hover{
     background-color: #cfdff7;
+}
+
+.employee-time-off-overtime {
+    width: fit-content;
+    max-width: 100%;
 }
 
 .box-overtime .material-symbols-outlined,

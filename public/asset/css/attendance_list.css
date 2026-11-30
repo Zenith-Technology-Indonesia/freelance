@@ -1,0 +1,202 @@
+.attendance-list-filters {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.attendance-list-filters input[type="date"] {
+    width: 170px;
+}
+
+.attendance-list-filters input[type="search"] {
+    width: 240px;
+}
+
+.attendance-list-table {
+    width: 100%;
+    min-width: 1780px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table-scroll-wrapper table.attendance-list-table {
+    width: max-content;
+    min-width: 1780px;
+}
+
+.attendance-list-table th,
+.attendance-list-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.attendance-list-table th {
+    white-space: nowrap;
+}
+
+.attendance-list-table td {
+    white-space: normal;
+}
+
+.attendance-list-table .column-employee { width: 220px; }
+.attendance-list-table .column-time { width: 120px; }
+.attendance-list-table .column-shift { width: 170px; }
+.attendance-list-table .column-department { width: 170px; }
+.attendance-list-table .column-partner { width: 160px; }
+.attendance-list-table .column-photo { width: 125px; }
+.attendance-list-table .column-office { width: 130px; }
+.attendance-list-table .column-marital { width: 145px; }
+.attendance-list-table .column-status { width: 105px; }
+.attendance-list-table .column-evidence { width: 160px; }
+
+.attendance-list-table tbody tr td {
+    border-bottom: 1px solid #d9dce5;
+}
+
+.table-scroll-wrapper table.attendance-list-table td:nth-child(6) {
+    overflow: hidden;
+}
+
+.attendance-list-table th {
+    font-weight: 600;
+    color: #424650;
+}
+
+.attendance-list-employee {
+    min-width: 0;
+    overflow-wrap: normal;
+}
+
+.attendance-list-employee > div {
+    min-width: 0;
+}
+
+.attendance-list-employee .overflow-hidden {
+    min-width: 0;
+}
+
+.attendance-list-employee .fw-semibold,
+.attendance-list-employee .small {
+    overflow-wrap: anywhere;
+}
+
+.attendance-list-employee img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.attendance-photo-link img {
+    width: 42px;
+    height: 42px;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.attendance-photo-empty {
+    color: #9aa0a6;
+}
+
+.evidence-thumbnail,
+.evidence-add-button {
+    position: relative;
+    display: inline-flex;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.evidence-thumbnail img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.evidence-thumbnail-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.88);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.evidence-thumbnail:hover .evidence-thumbnail-overlay,
+.evidence-thumbnail:focus-visible .evidence-thumbnail-overlay {
+    opacity: 1;
+}
+
+.evidence-add-button {
+    border: 1px dashed #aeb5bd;
+    background: #f8f9fa;
+}
+
+.evidence-add-button:hover {
+    border-color: #6b7280;
+    background: #f1f3f5;
+}
+
+.evidence-upload-frame {
+    min-height: 220px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    border: 2px dashed #c9ced4;
+    border-radius: 12px;
+    background: #fafbfc;
+    color: #707781;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.evidence-upload-frame:hover {
+    border-color: #82908a;
+    background: #f6faf7;
+}
+
+.evidence-upload-frame .material-symbols-outlined {
+    font-size: 40px;
+}
+
+.evidence-upload-frame img {
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+#photographicEvidenceModal .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #30343b;
+}
+
+@media (max-width: 575.98px) {
+    .attendance-list-filters {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .attendance-list-filters input[type="date"],
+    .attendance-list-filters input[type="search"] {
+        width: 50%;
+    }
+}

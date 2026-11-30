@@ -127,6 +127,11 @@ class Employee extends Model
         return $this->hasMany(Attendance::class);
     }
 
+    public function photographicEvidences()
+    {
+        return $this->hasMany(AttendancePhotographicEvidence::class);
+    }
+
     public function shifts()
     {
         return $this->hasMany(EmployeeShift::class);

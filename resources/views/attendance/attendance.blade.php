@@ -130,8 +130,8 @@
                 </div>
  
 
-                <div class="employee-time-off-overtime rounded-4 bg-card-1 p-4 pe-0">
-                    <div class="d-flex">
+                <div class="employee-time-off-overtime rounded-4 bg-card-1 p-4">
+                    <div class="d-flex flex-wrap gap-3">
                         <div>
                             <div class="box-off-time" data-bs-toggle="modal" data-bs-target="#timeOffModal">
                                 <div class="d-flex h-100 flex-column justify-content-center align-items-center">
@@ -148,22 +148,49 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
-                            <div class="box-overtime" data-bs-toggle="modal" data-bs-target="#overtimeModal">
-                                <div class="d-flex h-100 flex-column justify-content-center align-items-center">
-                                    <div>
-                                        <div class="icon-off-time">
-                                            <span class="material-symbols-outlined">more_time</span>
-                                        </div>
+                        <div class="box-overtime" data-bs-toggle="modal" data-bs-target="#overtimeModal">
+                            <div class="d-flex h-100 flex-column justify-content-center align-items-center">
+                                <div>
+                                    <div class="icon-off-time">
+                                        <span class="material-symbols-outlined">more_time</span>
                                     </div>
-                                    <div>
-                                        <div class="text-overtime">
-                                            {{ __('attendance.overtime') }}
-                                        </div>
+                                </div>
+                                <div>
+                                    <div class="text-overtime">
+                                        {{ __('attendance.overtime') }}
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        @php
+                            $attendanceListUser = auth()->user();
+                            $attendanceListEmployee = $attendanceListUser?->employee;
+                            $hasAttendanceListAccess = (
+                                $attendanceListEmployee
+                                && (int) $attendanceListEmployee->department_id === 1
+                                && (int) $attendanceListEmployee->division_id === 1
+                            ) || in_array(
+                                strtoupper((string) ($attendanceListUser?->user_type ?? '')),
+                                ['SUPERADMIN', 'ADMINISTRATOR', 'ADMIN'],
+                                true
+                            );
+                        @endphp
+                        @if ($hasAttendanceListAccess)
+                            <a href="{{ route('attendance-list') }}" class="box-overtime attendance-list-button text-decoration-none">
+                                <div class="d-flex h-100 flex-column justify-content-center align-items-center">
+                                    <div>
+                                        <div class="icon-off-time">
+                                            <span class="material-symbols-outlined">list_alt</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-overtime">
+                                            {{ __('attendance_list.title') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

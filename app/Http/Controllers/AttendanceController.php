@@ -757,7 +757,9 @@ class AttendanceController extends Controller
                 ->value('total_checkpoint');
             $requiredCheckpoint = max(1, min((int) ($assignedCheckpoint ?? $employee->total_checkpoint), 8));
 
-            $this->validateAttendanceDistanceRule($employee, (float) $latitude, (float) $longitude, $totalCheckIn);
+            if ($request->input('work_form', 'WFO') !== 'WFA') {
+                $this->validateAttendanceDistanceRule($employee, (float) $latitude, (float) $longitude, $totalCheckIn);
+            }
 
             if ($totalCheckIn >= $requiredCheckpoint) {
                 throw new \Exception('You have reached the maximum number of check-ins for today.');
@@ -912,11 +914,13 @@ class AttendanceController extends Controller
             }
 
             $isSecurityGuard = $this->hasUnrestrictedCheckin($employee);
-            $this->validateCheckoutDistanceRule(
-                $employee,
-                (float) $latitude,
-                (float) $longitude
-            );
+            if ($request->input('work_form', 'WFO') !== 'WFA') {
+                $this->validateCheckoutDistanceRule(
+                    $employee,
+                    (float) $latitude,
+                    (float) $longitude
+                );
+            }
 
             if (!$isSecurityGuard) {
             $employeeShiftToday = EmployeeShift::with('shift')
