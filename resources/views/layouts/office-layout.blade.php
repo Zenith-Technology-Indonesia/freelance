@@ -437,6 +437,15 @@
                     </li> --}}
                     @endif
 
+                    @if (in_array(Auth::user()->user_type, ['ADMIN', 'ADMINISTRATOR', 'SUPERADMIN']))
+                        <li>
+                            <a href="{{ route('announcements.index') }}" class="{{ $menu_active == 'announcements' ? 'active' : '' }}">
+                                <span class="material-symbols-outlined">campaign</span>
+                                <span class="text-menu">Announcement</span>
+                            </a>
+                        </li>
+                    @endif
+
                     @if (Auth::user()->user_type === 'SUPERADMIN')
                         <li>
                             <a href="{{ route('master') }}" class="{{ $menu_active == 'master' ? 'active' : '' }}">

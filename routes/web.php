@@ -37,6 +37,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\AttendanceTrackingController;
 use App\Http\Controllers\AttendanceListController;
 use App\Http\Controllers\WeekdayOffController;
+use App\Http\Controllers\AnnouncementController;
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HRInfoController;
@@ -130,6 +131,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
     Route::post('/notifications/mark-project-read', [NotificationController::class, 'markProjectNotificationsRead'])->name('notifications.markProjectRead');
     Route::delete('/notifications/{id}', [NotificationController::class, 'deleteNotification'])->name('notifications.delete');
+    Route::get('/announcements/{announcement}/view', [AnnouncementController::class, 'employeeView'])->name('announcements.employee-view');
 
     Route::get('/attendance', [AttendanceController::class, 'showAttendancePage'])->name('attendance');
     Route::get('/attendance/get-attendance-employee-by-month', [AttendanceController::class, 'getAttendanceEmployeeByMonth'])->name('attendance.getAttendanceEmployeeByMonth');
@@ -188,6 +190,12 @@ Route::middleware('auth')->group(function () {
 
 
 Route::middleware('auth', 'management')->group(function () {
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    Route::post('/announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])->name('announcements.publish');
     
     Route::get('/calendar_management', [EmployeeCalendarController::class, 'showCalendarPage'])->name('calendar_management');
     

@@ -482,7 +482,7 @@
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-close-custom px-3" data-bs-dismiss="modal">Batal</button>
-                        <button type="button" class="btn btn-submit-modal px-3" id="saveDashboardShift"
+                        <button type="button" class="btn btn-submit-black px-3" id="saveDashboardShift"
                             data-url="{{ route('dashboard.employeeShift.update') }}">Simpan Shift</button>
                     </div>
                 </div>

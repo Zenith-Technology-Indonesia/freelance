@@ -177,7 +177,10 @@ $(function () {
             const leaveKeywords = /absen|leave|sick|sakit|izin|cuti/i;
             const isLateNotif = lateKeywords.test(n.type || '') || lateKeywords.test(n.title || '');
             const isLeaveNotif = leaveKeywords.test(n.type || '') || leaveKeywords.test(n.title || '');
-            const redirectPath = isLateNotif ? '/attendance_tracking' : (isLeaveNotif ? '/leave' : '');
+            const announcementMatch = (n.message || '').match(/\[Announcement ID: (\d+)\]/);
+            const redirectPath = announcementMatch
+                ? `/announcements/${announcementMatch[1]}/view?notification_id=${encodeURIComponent(n.id)}`
+                : (isLateNotif ? '/attendance_tracking' : (isLeaveNotif ? '/leave' : ''));
 
             return `
                 <div class="notification-item position-relative d-flex align-items-start"
@@ -205,6 +208,11 @@ $(function () {
             const id = $(this).data('notification-id');
 
             if (redirectPath) {
+                if (redirectPath.startsWith('/announcements/')) {
+                    window.location.href = `${APP_URL}${redirectPath}`;
+                    return;
+                }
+
                 api('POST', `/notifications/${id}/read`).always(() => {
                     window.location.href = `${APP_URL}${redirectPath}`;
                 });
