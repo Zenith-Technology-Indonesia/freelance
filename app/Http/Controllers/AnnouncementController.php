@@ -39,7 +39,7 @@ class AnnouncementController extends Controller
                     return [
                         'id' => $file->id,
                         'name' => $file->original_name,
-                        'url' => Storage::disk('public')->url($file->file_path),
+                        'url' => asset('storage/'.$file->file_path),
                     ];
                 })->values(),
             ]];
