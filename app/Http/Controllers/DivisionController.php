@@ -92,6 +92,8 @@ class DivisionController extends Controller
                 'name_division' => 'required|string|max:255',
                 'status' => 'required|string|in:ACTIVE,INACTIVE',
                 'description' => 'nullable|string',
+                'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+                'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
 
@@ -130,6 +132,8 @@ class DivisionController extends Controller
                 'name_division' => $validated['name_division'],
                 'status' => $validated['status'],
                 'description' => $validated['description'] ?? null,
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
                 'images' => $imageName,
                 'created_by' => $userId,
                 'updated_by' => $userId,
@@ -212,6 +216,8 @@ class DivisionController extends Controller
                 'name_division' => 'required|string|max:255',
                 'status' => 'required|string|in:ACTIVE,INACTIVE',
                 'description' => 'nullable|string',
+                'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+                'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             ]);
 
@@ -241,6 +247,8 @@ class DivisionController extends Controller
                 'name_division' => $validated['name_division'],
                 'status' => $validated['status'],
                 'description' => $validated['description'] ?? null,
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
                 'updated_by' => auth()->id(),
             ];
 

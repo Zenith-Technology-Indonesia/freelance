@@ -15,6 +15,8 @@ class Division extends Model
         'name_division',
         'status',
         'description',
+        'latitude',
+        'longitude',
         'images',
         'created_by',
         'updated_by',
@@ -46,5 +48,10 @@ class Division extends Model
     public function projects()
     {
         return $this->hasMany(Project::class);
+    }
+
+    public function shifts()
+    {
+        return $this->belongsToMany(Shift::class, 'division_shift')->withTimestamps();
     }
 }

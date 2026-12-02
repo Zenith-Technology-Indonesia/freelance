@@ -31,4 +31,9 @@ class Shift extends Model
     {
         return $this->hasMany(Employee::class);
     }
+
+    public function divisions()
+    {
+        return $this->belongsToMany(Division::class, 'division_shift')->withTimestamps();
+    }
 }

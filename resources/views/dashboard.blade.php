@@ -32,10 +32,14 @@
                     @if($canAttendance)
                     <div class="col-md-6 profile-calendar-card mb-5">
                         <div class="rounded-4 p-4 body-card h-100 position-relative">
+                            <button type="button" class="shift-settings-btn" id="openShiftSettings"
+                                aria-label="Atur shift" title="Atur shift">
+                                <span class="material-symbols-outlined">settings</span>
+                            </button>
                             <div class="profile-image-container">
 
                                 <input type="hidden" name="employee_id" value="{{ $employee->id }}">
-                                <input type="hidden" name="employee_office" value="{{ $office?->location ?? '' }}">
+                                <input type="hidden" name="employee_office" value="{{ $employee->division?->latitude !== null && $employee->division?->longitude !== null ? $employee->division->latitude.','.$employee->division->longitude : ($office?->location ?? '') }}">
 
                                 @php
                                     $dashAvatar = $employee->profile_picture ?: $employee->photo ?? null;
@@ -65,7 +69,7 @@
                                 <div class="text-date-today">
                                     {{ $todayDate }}
                                 </div>
-                                <div class="text-shift-time">
+                                <div class="text-shift-time" id="dashboardShiftTime">
                                     {{ $shiftTime }}
                                 </div>
                             </div>
@@ -446,6 +450,45 @@
             </div>
         </div>
 
+        <!-- Shift Settings Modal -->
+        <div class="modal fade" id="shiftSettingsModal" tabindex="-1" aria-labelledby="shiftSettingsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title modal-title-custom" id="shiftSettingsModalLabel">Pilih Shift</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-0">
+                        <div class="shift-options-list">
+                            @php
+                                $selectedShiftId = $employeeShift?->shift_id ?? $employee->shift_id;
+                            @endphp
+                            @if ($availableShifts->isNotEmpty())
+                                @foreach ($availableShifts as $availableShift)
+                                    <label class="shift-option" for="dashboardShift{{ $availableShift->id }}">
+                                        <input class="form-check-input" type="radio" name="dashboard_shift_id"
+                                            id="dashboardShift{{ $availableShift->id }}" value="{{ $availableShift->id }}"
+                                            {{ (int) $selectedShiftId === (int) $availableShift->id ? 'checked' : '' }}>
+                                        <span class="shift-option-details">
+                                            <span class="fw-semibold">{{ $availableShift->title }}</span>
+                                            <span class="text-secondary fs-14">{{ substr($availableShift->time_start, 0, 5) }} - {{ substr($availableShift->time_end, 0, 5) }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            @else
+                                <p class="text-secondary mb-0">Belum ada pilihan shift aktif.</p>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-close-custom px-3" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn btn-submit-modal px-3" id="saveDashboardShift"
+                            data-url="{{ route('dashboard.employeeShift.update') }}">Simpan Shift</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal for Check In -->
         <div class="modal fade" id="checkInModal" tabindex="-1" aria-labelledby="checkInModalLabel"
             aria-hidden="true">
@@ -484,7 +527,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <div class="shift-time-display">
+                                        <div class="shift-time-display dashboard-shift-time-display">
                                             {{ $shiftTime }}
                                         </div>
                                     </div>
@@ -646,7 +689,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <div class="shift-time-display">
+                                        <div class="shift-time-display dashboard-shift-time-display">
                                             {{ $shiftTime }}
                                         </div>
                                     </div>
@@ -1083,6 +1126,7 @@
         <script src="{{ asset('asset/plugin/leaflet/leaflet.js') }}" crossorigin=""></script>
         <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.min.js"></script>
         <script src="{{ asset('asset/js/dashboard.js') }}?v={{ time() }}"></script>
+        <script src="{{ asset('asset/js/employee_shift.js') }}?v={{ time() }}"></script>
         <script src="{{ asset('asset/js/dashboard_announcement.js') }}?v={{ time() }}"></script>
         <script>
             const ATTENDANCE_STATUS = {

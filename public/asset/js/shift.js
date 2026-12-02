@@ -21,6 +21,27 @@ const translateShift = (key, replacements = {}) => {
 const shiftMonthNames = Array.from({ length: 12 }, (_, month) =>
     new Intl.DateTimeFormat(shiftLocale, { month: 'long' }).format(new Date(2024, month, 1))
 );
+function getShiftSiteIds(picker) {
+    return Array.from(picker.querySelectorAll('input[name="division_ids[]"]:checked')).map(input => input.value);
+}
+
+function refreshShiftSitePicker(picker) {
+    if (!picker) return;
+    const selectedLabels = Array.from(picker.querySelectorAll('input[name="division_ids[]"]:checked'))
+        .map(input => input.nextElementSibling?.textContent.trim())
+        .filter(Boolean);
+    const button = picker.querySelector('button[data-bs-toggle="dropdown"]');
+    const summary = picker.querySelector('.site-shift-picker-summary');
+    if (button) button.textContent = selectedLabels.length ? `${selectedLabels.length} site dipilih` : 'Pilih site';
+    if (summary) summary.textContent = selectedLabels.length ? selectedLabels.join(', ') : 'Pilih satu atau beberapa site.';
+}
+
+document.addEventListener('change', (event) => {
+    if (event.target.matches('.site-shift-picker input[name="division_ids[]"]')) {
+        refreshShiftSitePicker(event.target.closest('.site-shift-picker'));
+    }
+});
+
 function toAbsoluteUrl(p){
     const raw = (p == null ? '' : String(p));
     if (!raw) return DEFAULT_AVATAR;
@@ -657,7 +678,7 @@ function renderShiftConfigTable(shifts) {
     tbody.innerHTML = "";
     if (!Array.isArray(shifts) || shifts.length === 0) {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td colspan="5" class="text-center text-muted">${translateShift('no_shifts')}</td>`;
+        tr.innerHTML = `<td colspan="6" class="text-center text-muted">${translateShift('no_shifts')}</td>`;
         tbody.appendChild(tr);
         return;
     }
@@ -667,6 +688,7 @@ function renderShiftConfigTable(shifts) {
         tr.innerHTML = `
             <td data-field="title">${s.title || translateShift('no_title')}</td>
             <td data-field="description">${s.description || ""}</td>
+            <td data-field="sites">${(s.divisions || []).map(division => division.name_division).join(", ") || "-"}</td>
             <td data-field="time">${formatTime(s.time_start || "")}</td>
             <td data-field="time">${formatTime(s.time_end || "")}</td>
             <td>
@@ -677,7 +699,8 @@ function renderShiftConfigTable(shifts) {
                             data-title="${s.title || ""}"
                             data-description="${s.description || ""}"
                             data-start="${s.time_start || ""}"
-                            data-end="${s.time_end || ""}">
+                            data-end="${s.time_end || ""}"
+                            data-division-ids="${(s.divisions || []).map(division => division.id).join(",")}">
                             <span class="material-symbols-outlined">edit</span>
                         </button>
 
@@ -721,6 +744,12 @@ document.addEventListener("click", async (e) => {
     // Ensure inputs are in HH:MM (backend expects H:i)
     modalEl.querySelector("#editTimeStart").value = toHHMM(editBtn.dataset.start || "");
     modalEl.querySelector("#editTimeEnd").value = toHHMM(editBtn.dataset.end || "");
+        const selectedDivisionIds = (editBtn.dataset.divisionIds || "").split(",").filter(Boolean);
+        const sitePicker = modalEl.querySelector("#editShiftDivisionIds");
+        Array.from(sitePicker.querySelectorAll('input[name="division_ids[]"]')).forEach((input) => {
+            input.checked = selectedDivisionIds.includes(input.value);
+        });
+        refreshShiftSitePicker(sitePicker);
 
         modal.show();
     }
@@ -766,9 +795,10 @@ document.getElementById("saveUpdateShiftConfigBtn").addEventListener("click", as
     const description = modalEl.querySelector("#editDescription").value.trim();
     const timeStart = toHHMM(modalEl.querySelector("#editTimeStart").value);
     const timeEnd = toHHMM(modalEl.querySelector("#editTimeEnd").value);
+    const divisionIds = getShiftSiteIds(modalEl.querySelector("#editShiftDivisionIds"));
 
-    if (!title || !timeStart || !timeEnd) {
-        showFloatingAlert("Please fill all required fields", "warning");
+    if (!title || !timeStart || !timeEnd || divisionIds.length === 0) {
+        showFloatingAlert("Please fill all required fields and select at least one site", "warning");
         return;
     }
 
@@ -782,7 +812,7 @@ document.getElementById("saveUpdateShiftConfigBtn").addEventListener("click", as
                 "Content-Type": "application/json",
                 "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
             },
-            body: JSON.stringify({ title, description, time_start: timeStart, time_end: timeEnd }),
+            body: JSON.stringify({ title, description, time_start: timeStart, time_end: timeEnd, division_ids: divisionIds }),
         });
 
         // Handle validation errors (e.g., 422) gracefully
@@ -1247,9 +1277,10 @@ async function saveNewShift(formId = "addShiftForm") {
     const title = formData.get("title");
     const timeStart = formData.get("time_start");
     const timeEnd = formData.get("time_end");
+    const divisionIds = getShiftSiteIds(form.querySelector("#addShiftDivisionIds"));
 
-    if (!title || !timeStart || !timeEnd) {
-        showFloatingAlert("Please fill all required fields", "warning");
+    if (!title || !timeStart || !timeEnd || divisionIds.length === 0) {
+        showFloatingAlert("Please fill all required fields and select at least one site", "warning");
         return;
     }
 
@@ -1271,6 +1302,7 @@ async function saveNewShift(formId = "addShiftForm") {
                 description: formData.get("description") || "",
                 time_start: timeStart,
                 time_end: timeEnd,
+                division_ids: divisionIds,
             })
         });
 
@@ -1316,6 +1348,7 @@ async function saveNewShift(formId = "addShiftForm") {
             // Reset form
             try {
                 form.reset();
+                refreshShiftSitePicker(form.querySelector("#addShiftDivisionIds"));
             } catch (_) {}
 
             showFloatingAlert("Shift created successfully", "success");

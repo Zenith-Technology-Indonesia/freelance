@@ -82,6 +82,19 @@ class AttendanceController extends Controller
         $departmentName = strtoupper(trim((string) optional($employee->department)->name_department));
         $divisionName = strtoupper(trim((string) optional($employee->division)->name_division));
 
+        if (
+            is_numeric($employee->division?->latitude)
+            && is_numeric($employee->division?->longitude)
+        ) {
+            return [
+                'label' => (string) ($employee->division->name_division ?: 'Assigned site'),
+                'coordinates' => [
+                    (float) $employee->division->latitude,
+                    (float) $employee->division->longitude,
+                ],
+            ];
+        }
+
         if ($departmentName !== 'HSN') {
             return null;
         }

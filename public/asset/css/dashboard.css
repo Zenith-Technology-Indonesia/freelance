@@ -39,6 +39,62 @@
     width: 100%;
 }
 
+.shift-settings-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #454545;
+    background: #e3e4ee;
+    border: 0;
+    border-radius: 50%;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.shift-settings-btn:hover {
+    background: #d5d6e2;
+    transform: rotate(30deg);
+}
+
+.shift-settings-btn .material-symbols-outlined {
+    font-size: 21px;
+}
+
+.shift-options-list {
+    display: grid;
+    gap: 10px;
+}
+
+.shift-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #f6f7fb;
+    border: 1px solid #e3e4ee;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+.shift-option:has(input:checked) {
+    background: #eef0fa;
+    border-color: #454b66;
+}
+
+.shift-option-details {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .calendar-toggle-btn {
     padding: 10px;
     display: none;

@@ -13,11 +13,66 @@ use App\Models\Employee;
 use App\Models\Attendance;
 use App\Models\AttendanceTracking;
 use App\Models\EmployeeShift;
+use App\Models\Shift;
 use App\Helpers\ActivityHelper;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+
+    public function updateEmployeeShift(Request $request)
+    {
+        $validated = $request->validate([
+            'shift_id' => [
+                'required',
+                'integer',
+                'exists:shifts,id',
+                function ($attribute, $value, $fail) {
+                    if (!Shift::whereKey($value)->where('status', 'ACTIVE')->whereNull('deleted_by')->exists()) {
+                        $fail('Shift yang dipilih tidak tersedia.');
+                    }
+                },
+            ],
+        ]);
+
+        $employee = Employee::where('user_id', auth()->id())->firstOrFail();
+        $shift = Shift::findOrFail($validated['shift_id']);
+        abort_unless(
+            $employee->division_id && $shift->divisions()->whereKey($employee->division_id)->exists(),
+            422,
+            'Shift ini tidak tersedia untuk site karyawan Anda.'
+        );
+        $today = Carbon::today()->toDateString();
+
+        $employeeShift = EmployeeShift::where('employee_id', $employee->id)
+            ->whereDate('date_shift', $today)
+            ->first();
+
+        if (!$employeeShift) {
+            $employeeShift = new EmployeeShift([
+                'employee_id' => $employee->id,
+                'date_shift' => $today,
+            ]);
+        }
+
+        $employeeShift->shift_id = $shift->id;
+        $employeeShift->total_checkpoint = $shift->total_checkpoint ?? 1;
+        $employeeShift->save();
+
+        $employee->shift_id = $shift->id;
+        $employee->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Shift berhasil diperbarui.',
+            'data' => [
+                'shift_id' => $shift->id,
+                'title' => $shift->title,
+                'time_start' => Carbon::parse($shift->time_start)->format('H:i'),
+                'time_end' => Carbon::parse($shift->time_end)->format('H:i'),
+            ],
+        ]);
+    }
 
     public function dashboard()
     {
@@ -566,6 +621,12 @@ class DashboardController extends Controller
             $shiftTime = substr($employee->shift->time_start, 0, 5) . ' - ' . substr($employee->shift->time_end, 0, 5);
         }
 
+        $availableShifts = Shift::where('status', 'ACTIVE')
+            ->whereNull('deleted_by')
+            ->whereHas('divisions', fn ($query) => $query->whereKey($employee->division_id))
+            ->orderBy('time_start')
+            ->get(['id', 'title', 'description', 'time_start', 'time_end']);
+
         return view('dashboard', compact(
             'employee',
             'office',
@@ -578,7 +639,8 @@ class DashboardController extends Controller
             'attendanceTrackingCheckins',
             'atendanceTrackingCheckout',
             'canAttendance',
-            'shiftTime'
+            'shiftTime',
+            'availableShifts'
         ));
     }
 }

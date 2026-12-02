@@ -6,14 +6,49 @@ use Illuminate\Http\Request;
 use \Illuminate\Validation\ValidationException;
 use App\Models\Employee;
 use App\Models\EmployeeShift;
+use App\Models\Division;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ShiftController extends Controller
 {
+    private function ensureCanAssignShiftToDivisions(array $divisionIds): void
+    {
+        $user = auth()->user();
+        if (strtoupper((string) ($user?->user_type ?? '')) === 'SUPERADMIN') {
+            return;
+        }
+
+        $departmentId = $user?->employee?->department_id;
+        if (!$departmentId) {
+            return;
+        }
+
+        $allowedCount = Division::whereIn('id', array_unique($divisionIds))
+            ->whereRaw('UPPER(TRIM(status)) = ?', ['ACTIVE'])
+            ->where('department_id', $departmentId)
+            ->count();
+
+        if ($allowedCount !== count(array_unique($divisionIds))) {
+            throw ValidationException::withMessages([
+                'division_ids' => 'You can only assign shifts to active sites in your department.',
+            ]);
+        }
+    }
+
     public function showShiftPage(Request $request)
     {
-        return view('shift/shift');
+        $user = auth()->user();
+        $currentEmployee = $user?->employee;
+        $divisions = Division::whereRaw('UPPER(TRIM(status)) = ?', ['ACTIVE'])
+            ->when(
+                strtoupper((string) ($user?->user_type ?? '')) !== 'SUPERADMIN' && $currentEmployee,
+                fn ($query) => $query->where('department_id', $currentEmployee->department_id)
+            )
+            ->orderBy('name_division')
+            ->get(['id', 'name_division']);
+
+        return view('shift/shift', compact('divisions'));
     }
 
     /**
@@ -213,7 +248,7 @@ class ShiftController extends Controller
     public function getShifts()
     {
         try {
-            $shifts = \App\Models\Shift::select(
+            $shifts = \App\Models\Shift::with('divisions:id,name_division')->select(
                 'id',
                 'title',
                 'description',
@@ -221,6 +256,7 @@ class ShiftController extends Controller
                 'time_end',
                 'total_hour'
             )
+                ->where('status', 'ACTIVE')
                 ->whereNull('deleted_by')
                 ->orderBy('title')
                 ->get();
@@ -259,8 +295,11 @@ class ShiftController extends Controller
                 'description' => 'nullable|string',
                 'time_start' => 'required|date_format:H:i',
                 'time_end' => 'required|date_format:H:i',
+                'division_ids' => 'required|array|min:1',
+                'division_ids.*' => 'required|integer|exists:divisions,id',
 
             ]);
+            $this->ensureCanAssignShiftToDivisions($validated['division_ids']);
 
             $start = Carbon::createFromFormat('H:i', $validated['time_start']);
             $end = Carbon::createFromFormat('H:i', $validated['time_end']);
@@ -281,6 +320,7 @@ class ShiftController extends Controller
                 'total_checkpoint' => 0,
                 'created_by' => auth()->id(),
             ]);
+            $shift->divisions()->sync($validated['division_ids']);
 
             DB::commit();
             return response()->json([
@@ -327,6 +367,13 @@ class ShiftController extends Controller
                 'shift_id' => 'required|exists:shifts,id',
                 'total_checkpoint' => 'required|integer|min:0|max:8',
             ]);
+            $employee = Employee::findOrFail($validated['employee_id']);
+            $shift = \App\Models\Shift::findOrFail($validated['shift_id']);
+            if (!$employee->division_id || !$shift->divisions()->whereKey($employee->division_id)->exists()) {
+                throw ValidationException::withMessages([
+                    'shift_id' => 'Selected shift is not available for this employee site.',
+                ]);
+            }
 
             $employeeId = $validated['employee_id'];
             $shiftId = $validated['shift_id'];
@@ -417,8 +464,11 @@ class ShiftController extends Controller
                 'description' => 'nullable|string',
                 'time_start' => 'required|date_format:H:i',
                 'time_end' => 'required|date_format:H:i',
+                'division_ids' => 'required|array|min:1',
+                'division_ids.*' => 'required|integer|exists:divisions,id',
 
             ]);
+            $this->ensureCanAssignShiftToDivisions($validated['division_ids']);
 
             $start = Carbon::createFromFormat('H:i', $validated['time_start']);
             $end = Carbon::createFromFormat('H:i', $validated['time_end']);
@@ -435,6 +485,7 @@ class ShiftController extends Controller
                 'time_end' => $validated['time_end'],
                 'total_hour' => $totalHour,
             ]);
+            $shift->divisions()->sync($validated['division_ids']);
 
             DB::commit();
 

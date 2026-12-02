@@ -982,3 +982,27 @@ img {
     padding: 0 4px;
     font-size: 11px;
 }
+.site-shift-picker {
+    position: relative;
+}
+
+.site-shift-picker > button {
+    display: block;
+    min-height: 42px;
+    background-color: #fff;
+}
+
+.site-shift-picker-menu {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.site-shift-picker-menu .dropdown-item {
+    white-space: normal;
+    cursor: pointer;
+}
+
+.site-shift-picker-summary {
+    display: block;
+    margin-top: 6px;
+}

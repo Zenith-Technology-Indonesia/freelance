@@ -445,16 +445,18 @@
                     <div class="table-responsive">
                         <table class="table table-bordered shift-config-table">
                             <colgroup>
-                                <col style="width: 20%">
-                                <col style="width: 35%">
-                                <col style="width: 15%">
-                                <col style="width: 15%">
-                                <col style="width: 15%">
+                                <col style="width: 17%">
+                                <col style="width: 25%">
+                                <col style="width: 18%">
+                                <col style="width: 13%">
+                                <col style="width: 13%">
+                                <col style="width: 14%">
                             </colgroup>
                             <thead>
                                 <tr>
                                     <th>{{ __('shift.title') }}</th>
                                     <th>{{ __('shift.description') }}</th>
+                                    <th>Site</th>
                                     <th>{{ __('shift.time_in') }}</th>
                                     <th>{{ __('shift.time_out') }}</th>
                                     <th></th>
@@ -512,6 +514,28 @@
 
                             <textarea class="form-control border-0" rows="3" id="addDescription" name="description"
                                 placeholder="{{ __('shift.description') }}"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="addShiftDivisionIds">Site</label>
+                            <div class="dropdown site-shift-picker" id="addShiftDivisionIds">
+                                <button class="form-select text-start" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    Pilih site
+                                </button>
+                                <ul class="dropdown-menu w-100 p-2 site-shift-picker-menu">
+                                    @forelse ($divisions as $division)
+                                        <li>
+                                            <label class="dropdown-item d-flex align-items-center gap-2 rounded">
+                                                <input class="form-check-input m-0" type="checkbox" name="division_ids[]" value="{{ $division->id }}">
+                                                <span>{{ $division->name_division }}</span>
+                                            </label>
+                                        </li>
+                                    @empty
+                                        <li class="dropdown-item-text text-muted">Site aktif tidak ditemukan.</li>
+                                    @endforelse
+                                </ul>
+                                <small class="text-muted site-shift-picker-summary">Pilih satu atau beberapa site.</small>
+                            </div>
                         </div>
 
                         <div class="row">
@@ -588,6 +612,28 @@
                             </label>
 
                             <textarea class="form-control border-0" rows="3" id="editDescription" name="description"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="editShiftDivisionIds">Site</label>
+                            <div class="dropdown site-shift-picker" id="editShiftDivisionIds">
+                                <button class="form-select text-start" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                    Pilih site
+                                </button>
+                                <ul class="dropdown-menu w-100 p-2 site-shift-picker-menu">
+                                    @forelse ($divisions as $division)
+                                        <li>
+                                            <label class="dropdown-item d-flex align-items-center gap-2 rounded">
+                                                <input class="form-check-input m-0" type="checkbox" name="division_ids[]" value="{{ $division->id }}">
+                                                <span>{{ $division->name_division }}</span>
+                                            </label>
+                                        </li>
+                                    @empty
+                                        <li class="dropdown-item-text text-muted">Site aktif tidak ditemukan.</li>
+                                    @endforelse
+                                </ul>
+                                <small class="text-muted site-shift-picker-summary">Pilih satu atau beberapa site.</small>
+                            </div>
                         </div>
 
                         <div class="row">

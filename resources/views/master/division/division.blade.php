@@ -145,6 +145,16 @@
                                 Please enter a description.
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-3 custom-input">
+                                <label for="latitude" class="form-label label-custom">Latitude</label>
+                                <input type="number" class="form-control input-text" id="latitude" name="latitude" min="-90" max="90" step="any" placeholder="-6.2000000">
+                            </div>
+                            <div class="col-sm-6 mb-3 custom-input">
+                                <label for="longitude" class="form-label label-custom">Longitude</label>
+                                <input type="number" class="form-control input-text" id="longitude" name="longitude" min="-180" max="180" step="any" placeholder="106.8166667">
+                            </div>
+                        </div>
                         <div class="mb-3">
                             <div class="title-label-image">
                                 <span>Upload image</span>
@@ -232,6 +242,16 @@
                             <textarea class="form-control input-text" id="edit_description" name="description" placeholder="Input Description"></textarea>
                             <div class="invalid-feedback">
                                 Please enter a description.
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-3 custom-input">
+                                <label for="edit_latitude" class="form-label label-custom">Latitude</label>
+                                <input type="number" class="form-control input-text" id="edit_latitude" name="latitude" min="-90" max="90" step="any" placeholder="-6.2000000">
+                            </div>
+                            <div class="col-sm-6 mb-3 custom-input">
+                                <label for="edit_longitude" class="form-label label-custom">Longitude</label>
+                                <input type="number" class="form-control input-text" id="edit_longitude" name="longitude" min="-180" max="180" step="any" placeholder="106.8166667">
                             </div>
                         </div>
                         <div class="mb-3">

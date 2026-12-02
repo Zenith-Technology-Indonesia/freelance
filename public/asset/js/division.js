@@ -524,6 +524,8 @@ $(document).ready(function () {
                     $("#edit_name_division").val(division.name_division);
                     $("#edit_status").val(division.status);
                     $("#edit_description").val(division.description || '');
+                    $("#edit_latitude").val(division.latitude ?? '');
+                    $("#edit_longitude").val(division.longitude ?? '');
 
                     // Reset validation
                     $("#editDivisionForm").removeClass("was-validated");

@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
 
 
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::post('/dashboard/employee-shift', [DashboardController::class, 'updateEmployeeShift'])->name('dashboard.employeeShift.update');
     Route::get('/dashboard/monitoring-widget', [DashboardController::class, 'dashboardMonitoringWidget'])
         ->name('dashboard.monitoringWidget');
     Route::get('/get-employees-by-division', [DashboardController::class, 'getEmployeesByDivision'])
