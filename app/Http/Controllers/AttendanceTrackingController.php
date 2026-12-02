@@ -243,7 +243,7 @@ class AttendanceTrackingController extends Controller
 
         $employeeIds = $employee->pluck('id');
 
-        $allEmployeeActive = Employee::with('department','division','job','grade')
+        $allEmployeeActive = Employee::with('department','division','job','grade','officeModel')
             ->whereIn('employees.id',$employeeIds)
             ->orderBy('employees.division_id','asc')
         ->get();
@@ -405,8 +405,17 @@ class AttendanceTrackingController extends Controller
             $activeWorksheet->setCellValue('F'.$row, $employeeItem->job->job_name);//'Job Position'
             $activeWorksheet->setCellValue('G'.$row, $employeeItem->grade->title);//'Grade/Rank'
             $activeWorksheet->setCellValue('H'.$row, $employeeItem->hire_date);//'Join Date'
-            $activeWorksheet->setCellValue('I'.$row, '');//'Periode Kerja'
-            $activeWorksheet->setCellValue('J'.$row, '');//'Penempatan' $employeeItem->office
+            $workPeriod = '';
+            if ($employeeItem->hire_date) {
+                $hireDate = Carbon::parse($employeeItem->hire_date)->startOfDay();
+                if ($hireDate->lte(Carbon::parse($lastDayOfMonth)->startOfDay())) {
+                    $period = $hireDate->diff(Carbon::parse($lastDayOfMonth)->startOfDay());
+                    $workPeriod = $period->y.' Tahun '.$period->m.' Bulan';
+                }
+            }
+
+            $activeWorksheet->setCellValue('I'.$row, $workPeriod);// Work period as of the exported month's end
+            $activeWorksheet->setCellValue('J'.$row, $employeeItem->officeModel?->name ?? '');//'Placement'
             $activeWorksheet->setCellValue('K'.$row, $lateUnderOneHour);
             $activeWorksheet->setCellValue('L'.$row, $lateOneHourOrMore);
             $activeWorksheet->setCellValue('M'.$row, '');//'Overtime off work day'

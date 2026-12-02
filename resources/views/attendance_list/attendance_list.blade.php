@@ -11,7 +11,12 @@
     </x-slot>
 
     <div class="title-content d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h2 class="m-0">{{ __('attendance_list.title') }}</h2>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('attendance') }}" class="text-decoration-none text-dark d-flex align-items-center" aria-label="{{ __('general.back') }}">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h2 class="m-0">{{ __('attendance_list.title') }}</h2>
+        </div>
         <a href="{{ route('attendance-list.export') }}" id="attendanceListExport"
             class="btn btn-icon-toggle border-dddd add-btn">
             <span class="material-symbols-outlined icon">download</span>
