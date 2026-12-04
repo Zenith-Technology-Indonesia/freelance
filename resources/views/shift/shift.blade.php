@@ -527,7 +527,10 @@
                                         <li>
                                             <label class="dropdown-item d-flex align-items-center gap-2 rounded">
                                                 <input class="form-check-input m-0" type="checkbox" name="division_ids[]" value="{{ $division->id }}">
-                                                <span>{{ $division->name_division }}</span>
+                                                <span>
+                                                    <span class="d-block">{{ $division->name_division }}</span>
+                                                    <small class="d-block text-muted" style="font-size: 8px;">{{ $division->partner?->partner_name }}</small>
+                                                </span>
                                             </label>
                                         </li>
                                     @empty
@@ -625,7 +628,10 @@
                                         <li>
                                             <label class="dropdown-item d-flex align-items-center gap-2 rounded">
                                                 <input class="form-check-input m-0" type="checkbox" name="division_ids[]" value="{{ $division->id }}">
-                                                <span>{{ $division->name_division }}</span>
+                                                <span>
+                                                    <span class="d-block">{{ $division->name_division }}</span>
+                                                    <small class="d-block text-muted" style="font-size: 8px;">{{ $division->partner?->partner_name }}</small>
+                                                </span>
                                             </label>
                                         </li>
                                     @empty

@@ -397,6 +397,8 @@ class EmployeeController extends Controller
                 'phone' => 'required|string|max:14|regex:/^[0-9]+$/|unique:employees,phone',
                 'no_bpjs' => ['nullable', 'string', 'max:25', 'regex:/^[0-9]+$/'],
                 'no_bpjstk' => ['nullable', 'string', 'max:25', 'regex:/^[0-9]+$/'],
+                'attendance_allowance' => 'nullable|numeric|min:0',
+                'overtime_allowance' => 'nullable|numeric|min:0',
                 'address' => 'required|string',
                 'photo' => 'nullable|file|image|max:10240',
                 'ktp' => 'nullable|file|image|max:10240',
@@ -565,6 +567,8 @@ class EmployeeController extends Controller
                 'basic_salary' => $request->basic_salary,
                 'positional_allowance' => $request->positional_allowance,
                 'transportation_allowance' => $request->transportation_allowance,
+                'attendance_allowance' => $request->input('attendance_allowance') ?? 0,
+                'overtime_allowance' => $request->input('overtime_allowance') ?? 0,
                 'bpjs_allowance' => $request->bpjs_allowance,
                 'no_bpjs' => $request->no_bpjs,
                 'no_bpjstk' => $request->no_bpjstk,
@@ -586,10 +590,12 @@ class EmployeeController extends Controller
                 'deleted_by' => null,
             ]);
 
-            $salaryData['take_home_pay'] = $request->basic_salary + $request->positional_allowance + $request->transportation_allowance + $request->bpjs_allowance + $request->bpjs_tenaga_kerja_allowance + $request->pension_allowance;
+            $salaryData['take_home_pay'] = $request->basic_salary + $request->positional_allowance + $request->transportation_allowance + ($request->input('attendance_allowance') ?? 0) + ($request->input('overtime_allowance') ?? 0) + $request->bpjs_allowance + $request->bpjs_tenaga_kerja_allowance + $request->pension_allowance;
             $salaryData['basic_salary'] = $request->basic_salary;
             $salaryData['positional_allowance'] = $request->positional_allowance;
             $salaryData['transportation_allowance'] = $request->transportation_allowance;
+            $salaryData['attendance_allowance'] = $request->input('attendance_allowance') ?? 0;
+            $salaryData['overtime_allowance'] = $request->input('overtime_allowance') ?? 0;
             $salaryData['bpjs_allowance'] = $request->bpjs_allowance;
             $salaryData['bpjs_tenaga_kerja_allowance'] = $request->bpjs_tenaga_kerja_allowance;
             $salaryData['pension_allowance'] = $request->pension_allowance;
@@ -728,6 +734,8 @@ class EmployeeController extends Controller
                 ],
                 'no_bpjs' => ['nullable', 'string', 'max:25', 'regex:/^[0-9]+$/'],
                 'no_bpjstk' => ['nullable', 'string', 'max:25', 'regex:/^[0-9]+$/'],
+                'attendance_allowance' => 'sometimes|nullable|numeric|min:0',
+                'overtime_allowance' => 'sometimes|nullable|numeric|min:0',
                 'status' => [
                     'sometimes',
                     Rule::in(['ACTIVE', 'RESIGN', 'CANDIDATE', 'DELETED'])
@@ -769,6 +777,8 @@ class EmployeeController extends Controller
                 'phone',
                 'no_bpjs',
                 'no_bpjstk',
+                'attendance_allowance',
+                'overtime_allowance',
                 'status',
                 'status_kawin',
                 'address',
@@ -780,6 +790,11 @@ class EmployeeController extends Controller
                 'grade_id',
                 'office'
             ]);
+            foreach (['attendance_allowance', 'overtime_allowance'] as $allowanceField) {
+                if (array_key_exists($allowanceField, $updateData) && $updateData[$allowanceField] === null) {
+                    $updateData[$allowanceField] = 0;
+                }
+            }
 
             if ($request->hasAny(['partner_id', 'department_id'])) {
                 $partnerContext = $this->resolvePartnerContext((int) $request->input('partner_id', $request->input('department_id')));
@@ -950,6 +965,8 @@ class EmployeeController extends Controller
                 'basic_salary',
                 'positional_allowance',
                 'transportation_allowance',
+                'attendance_allowance',
+                'overtime_allowance',
                 'bpjs_allowance',
                 'bpjs_tenaga_kerja_allowance',
                 'pension_allowance',
@@ -964,15 +981,19 @@ class EmployeeController extends Controller
                 $basicSalary = $request->input('basic_salary', $employeeSalary->basic_salary ?? 0);
                 $positionalAllowance = $request->input('positional_allowance', $employeeSalary->positional_allowance ?? 0);
                 $transportationAllowance = $request->input('transportation_allowance', $employeeSalary->transportation_allowance ?? 0);
+                $attendanceAllowance = $request->input('attendance_allowance') ?? $employeeSalary->attendance_allowance ?? 0;
+                $overtimeAllowance = $request->input('overtime_allowance') ?? $employeeSalary->overtime_allowance ?? 0;
                 $bpjsAllowance = $request->input('bpjs_allowance', $employeeSalary->bpjs_allowance ?? 0);
                 $employmentBpjsAllowance = $request->input('bpjs_tenaga_kerja_allowance', $employeeSalary->bpjs_tenaga_kerja_allowance ?? 0);
                 $pensionAllowance = $request->input('pension_allowance', $employeeSalary->pension_allowance ?? 0);
 
                 $employeeSalary->fill([
-                    'take_home_pay' => $basicSalary + $positionalAllowance + $transportationAllowance + $bpjsAllowance + $employmentBpjsAllowance + $pensionAllowance,
+                    'take_home_pay' => $basicSalary + $positionalAllowance + $transportationAllowance + $attendanceAllowance + $overtimeAllowance + $bpjsAllowance + $employmentBpjsAllowance + $pensionAllowance,
                     'basic_salary' => $basicSalary,
                     'positional_allowance' => $positionalAllowance,
                     'transportation_allowance' => $transportationAllowance,
+                    'attendance_allowance' => $attendanceAllowance,
+                    'overtime_allowance' => $overtimeAllowance,
                     'bpjs_allowance' => $bpjsAllowance,
                     'bpjs_tenaga_kerja_allowance' => $employmentBpjsAllowance,
                     'pension_allowance' => $pensionAllowance,

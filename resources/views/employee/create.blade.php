@@ -375,7 +375,7 @@
 
                             <div class="custom-form-employee mb-3">
                                 @php
-                                    $thp = $employeeSalaries->basic_salary + $employeeSalaries->positional_allowance + $employeeSalaries->transportation_allowance + $employeeSalaries->bpjs_allowance+ $employeeSalaries->bpjs_tenaga_kerja_allowance + $employeeSalaries->pension_allowance;                               
+                                    $thp = $employeeSalaries->basic_salary + $employeeSalaries->positional_allowance + $employeeSalaries->transportation_allowance + $employeeSalaries->attendance_allowance + $employeeSalaries->overtime_allowance + $employeeSalaries->bpjs_allowance+ $employeeSalaries->bpjs_tenaga_kerja_allowance + $employeeSalaries->pension_allowance;
                                 @endphp
                                 <div class="form-label">Take Home Pay THP</div>
                                 <div class="fs-14 text-thp">{{$thp}}</div>
@@ -405,6 +405,18 @@
                                 <label for="transportation_allowance" class="form-label">Transportation Allowance</label>
                                 <input type="text" id="transportation_allowance" class="form-control input-text" value="0" required />
                                 <input type="number" name="transportation_allowance" class="d-none" value="0" required />
+                            </div>
+
+                            <div class="custom-form-employee mb-3">
+                                <label for="attendance_allowance" class="form-label">Tunjangan Kehadiran</label>
+                                <input type="text" id="attendance_allowance" class="form-control input-text" value="0" />
+                                <input type="number" name="attendance_allowance" class="d-none" value="0" />
+                            </div>
+
+                            <div class="custom-form-employee mb-3">
+                                <label for="overtime_allowance" class="form-label">Lembur</label>
+                                <input type="text" id="overtime_allowance" class="form-control input-text" value="0" />
+                                <input type="number" name="overtime_allowance" class="d-none" value="0" />
                             </div>
 
                             <div class="custom-form-employee mb-3">

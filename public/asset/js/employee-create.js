@@ -558,7 +558,7 @@ $(function () {
     setupImageInput("photo", 'label[for="photo"]', "photoClearBtn");
     setupImageInput("ktp", 'label[for="ktp"]', "ktpClearBtn");
 
-    $("#basic_salary,#positional_allowance,#transportation_allowance,#bpjs_allowance,#bpjs_tenaga_kerja_allowance,#pension_allowance").mask("000.000.000", { reverse: true });
+    $("#basic_salary,#positional_allowance,#transportation_allowance,#attendance_allowance,#overtime_allowance,#bpjs_allowance,#bpjs_tenaga_kerja_allowance,#pension_allowance").mask("000.000.000", { reverse: true });
     $('[name="hid_thp"]').mask("000.000.000", { reverse: true });
     $(".text-thp").html($('[name="hid_thp"]').val());
 
@@ -566,10 +566,12 @@ $(function () {
         var basicSalary = $('[name="basic_salary"]').val();
         var positionalAllowance = $('[name="positional_allowance"]').val();
         var transportationAllowance = $('[name="transportation_allowance"]').val();
+        var attendanceAllowance = $('[name="attendance_allowance"]').val();
+        var overtimeAllowance = $('[name="overtime_allowance"]').val();
         var bpjsAllowance = $('[name="bpjs_allowance"]').val();
         var mealAllowance = $('[name="bpjs_tenaga_kerja_allowance"]').val();
         var internetPhoneAllowance = $('[name="pension_allowance"]').val();
-        var thp = parseInt(basicSalary) + parseInt(positionalAllowance) + parseInt(transportationAllowance) + parseInt(bpjsAllowance) + parseInt(mealAllowance) + parseInt(internetPhoneAllowance);
+        var thp = parseInt(basicSalary) + parseInt(positionalAllowance) + parseInt(transportationAllowance) + parseInt(attendanceAllowance) + parseInt(overtimeAllowance) + parseInt(bpjsAllowance) + parseInt(mealAllowance) + parseInt(internetPhoneAllowance);
 
         $('[name="hid_thp"]').val(thp).unmask().mask("000.000.000", { reverse: true });
         $(".text-thp").html($('[name="hid_thp"]').val());
@@ -585,6 +587,14 @@ $(function () {
     });
     $("#transportation_allowance").on("keyup", function () {
         $('[name="transportation_allowance"]').val($("#transportation_allowance").cleanVal());
+        setTHP();
+    });
+    $("#attendance_allowance").on("keyup", function () {
+        $('[name="attendance_allowance"]').val($("#attendance_allowance").cleanVal());
+        setTHP();
+    });
+    $("#overtime_allowance").on("keyup", function () {
+        $('[name="overtime_allowance"]').val($("#overtime_allowance").cleanVal());
         setTHP();
     });
     $("#bpjs_allowance").on("keyup", function () {

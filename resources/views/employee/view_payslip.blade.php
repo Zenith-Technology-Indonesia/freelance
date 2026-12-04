@@ -176,6 +176,7 @@
                     ($employeePayslip->transportation_allowance ?? 0),
             ],
             ['label' => 'Tunjangan Kehadiran', 'value' => $employeePayslip->attendance_allowance ?? 0],
+            ['label' => 'Lembur', 'value' => $employeePayslip->overtime_allowance ?? 0],
             [
                 'label' => 'Tunjangan BPJS Kesehatan',
                 'value' => $employeePayslip->prorate_bpjs_allowance ?? ($employeePayslip->bpjs_allowance ?? 0),

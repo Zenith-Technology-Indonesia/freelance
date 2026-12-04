@@ -34,6 +34,8 @@ class Employee extends Model
         'pension_allowance',
         'positional_allowance',
         'transportation_allowance',
+        'attendance_allowance',
+        'overtime_allowance',
         'basic_salary',
         'address',
         'photo',

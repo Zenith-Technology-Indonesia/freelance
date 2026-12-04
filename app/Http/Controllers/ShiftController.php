@@ -40,13 +40,18 @@ class ShiftController extends Controller
     {
         $user = auth()->user();
         $currentEmployee = $user?->employee;
-        $divisions = Division::whereRaw('UPPER(TRIM(status)) = ?', ['ACTIVE'])
+        $divisions = Division::with('partner:id,partner_name')
+            ->whereRaw('UPPER(TRIM(status)) = ?', ['ACTIVE'])
+            ->whereHas('partner', function ($query) {
+                $query->where('partner_name', 'not like', 'ADMIN %')
+                    ->where('partner_name', 'not like', 'SUPERADMIN %');
+            })
             ->when(
                 strtoupper((string) ($user?->user_type ?? '')) !== 'SUPERADMIN' && $currentEmployee,
                 fn ($query) => $query->where('department_id', $currentEmployee->department_id)
             )
             ->orderBy('name_division')
-            ->get(['id', 'name_division']);
+            ->get(['id', 'name_division', 'partner_id']);
 
         return view('shift/shift', compact('divisions'));
     }

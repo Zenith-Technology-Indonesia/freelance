@@ -45,6 +45,8 @@ class SalaryPayslipController extends Controller
         'basic_salary',
         'positional_allowance',
         'transportation_allowance',
+        'attendance_allowance',
+        'overtime_allowance',
         'bpjs_allowance',
         'bpjs_tenaga_kerja_allowance',
         'pension_allowance',
@@ -550,6 +552,8 @@ class SalaryPayslipController extends Controller
                 'basic_salary' => 'required|integer',
                 'positional_allowance' => 'required|integer',
                 'transportation_allowance' => 'required|integer',
+                'attendance_allowance' => 'required|integer|min:0',
+                'overtime_allowance' => 'required|integer|min:0',
                 'bpjs_allowance' => 'required|integer',
                 'bpjs_tenaga_kerja_allowance' => 'required|integer',
                 'pension_allowance' => 'required|integer',
@@ -610,6 +614,8 @@ class SalaryPayslipController extends Controller
             $salaryData['basic_salary'] = $request->basic_salary;
             $salaryData['positional_allowance'] = $request->positional_allowance;
             $salaryData['transportation_allowance'] = $request->transportation_allowance;
+            $salaryData['attendance_allowance'] = $request->attendance_allowance;
+            $salaryData['overtime_allowance'] = $request->overtime_allowance;
             $salaryData['bpjs_allowance'] = $request->bpjs_allowance;
             $salaryData['bpjs_tenaga_kerja_allowance'] = $request->bpjs_tenaga_kerja_allowance;
             $salaryData['pension_allowance'] = $request->pension_allowance;
@@ -642,6 +648,8 @@ class SalaryPayslipController extends Controller
                 - $totalDeduction
                 + $request->positional_allowance
                 + $request->transportation_allowance
+                + $request->attendance_allowance
+                + $request->overtime_allowance
                 + $request->bpjs_allowance
                 + $request->bpjs_tenaga_kerja_allowance
                 + $request->pension_allowance
@@ -1118,16 +1126,16 @@ class SalaryPayslipController extends Controller
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Payslip');
-        $headers = ['No', 'Employee ID', 'Nama Karyawan', 'Department', 'Site', 'Jabatan', 'Periode', 'Gaji Pokok', 'Tunjangan Jabatan', 'Tunjangan BPJS', 'Tunjangan BPJS TK', 'Tunjangan Pensiun', 'THR', 'Kompensasi PKWT', 'Total Potongan', 'Take Home Pay', 'Status'];
+        $headers = ['No', 'Employee ID', 'Nama Karyawan', 'Department', 'Site', 'Jabatan', 'Periode', 'Gaji Pokok', 'Tunjangan Jabatan', 'Tunjangan Kehadiran', 'Lembur', 'Tunjangan BPJS', 'Tunjangan BPJS TK', 'Tunjangan Pensiun', 'THR', 'Kompensasi PKWT', 'Total Potongan', 'Take Home Pay', 'Status'];
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:Q1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:S1')->getFont()->setBold(true);
         $sheet->freezePane('A2');
         foreach ($payslips as $index => $payslip) {
             $employee = $payslip->employee;
-            $sheet->fromArray([[$index + 1, $employee?->employee_niks ?? $employee?->id, $employee?->name, $employee?->department?->name_department, $employee?->division?->name_division, $employee?->job?->job_name, Carbon::create($year, $month, 1)->translatedFormat('F Y'), $payslip->basic_salary, $payslip->positional_allowance, $payslip->bpjs_allowance, $payslip->bpjs_tenaga_kerja_allowance, $payslip->pension_allowance, $payslip->thr, $payslip->kompensasi_pkwt, $payslip->deduction, $payslip->take_home_pay, $payslip->status]], null, 'A' . ($index + 2));
+            $sheet->fromArray([[$index + 1, $employee?->employee_niks ?? $employee?->id, $employee?->name, $employee?->department?->name_department, $employee?->division?->name_division, $employee?->job?->job_name, Carbon::create($year, $month, 1)->translatedFormat('F Y'), $payslip->basic_salary, $payslip->positional_allowance, $payslip->attendance_allowance, $payslip->overtime_allowance, $payslip->bpjs_allowance, $payslip->bpjs_tenaga_kerja_allowance, $payslip->pension_allowance, $payslip->thr, $payslip->kompensasi_pkwt, $payslip->deduction, $payslip->take_home_pay, $payslip->status]], null, 'A' . ($index + 2));
         }
-        foreach (range('A', 'Q') as $column) { $sheet->getColumnDimension($column)->setAutoSize(true); }
-        $sheet->getStyle('H2:P' . max(2, $payslips->count() + 1))->getNumberFormat()->setFormatCode('#,##0');
+        foreach (range('A', 'S') as $column) { $sheet->getColumnDimension($column)->setAutoSize(true); }
+        $sheet->getStyle('H2:R' . max(2, $payslips->count() + 1))->getNumberFormat()->setFormatCode('#,##0');
         $fileName = 'payslip_' . $year . '_' . str_pad((string) $month, 2, '0', STR_PAD_LEFT) . '.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) { (new Xlsx($spreadsheet))->save('php://output'); }, $fileName, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);

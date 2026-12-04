@@ -236,6 +236,14 @@
                                         </th>
 
                                         <th>
+                                            <div class="white-space-nowrap">Tunjangan Kehadiran</div>
+                                        </th>
+
+                                        <th>
+                                            <div class="white-space-nowrap">Lembur</div>
+                                        </th>
+
+                                        <th>
                                             <div class="white-space-nowrap">{{ __('salary.tunj_bpjs_kesehatan') }}
                                             </div>
                                         </th>
@@ -327,6 +335,8 @@
                                             <td class="hari-um p-1"></td>
                                             <td class="gaji-pokok p-1"></td>
                                             <td class="jabatan p-1"></td>
+                                            <td class="attendance-allowance p-1"></td>
+                                            <td class="overtime-allowance p-1"></td>
                                             <td class="bpjs-allowance p-1"></td>
                                             <td class="bpjs-tenaga-kerja-allowance p-1"></td>
                                             <td class="pension-allowance p-1"></td>
@@ -403,6 +413,8 @@
                                             </td>
                                             <td class="gaji-pokok p-1"></td>
                                             <td class="jabatan p-1"></td>
+                                            <td class="attendance-allowance p-1"></td>
+                                            <td class="overtime-allowance p-1"></td>
                                             <td class="bpjs-allowance p-1"></td>
                                             <td class="bpjs-tenaga-kerja-allowance p-1"></td>
                                             <td class="pension-allowance p-1"></td>
@@ -562,6 +574,19 @@
                                                 <i class="bi bi-info-circle"></i>
                                             </span>
                                             <input type="text" class="form-control border-0 fs-14" name="transportation_allowance" id="transportation_allowance">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <label for="attendance_allowance" class="fs-14 text-secondary fw-normal">Tunjangan Kehadiran</label>
+                                            <input type="text" class="form-control border-0 fs-14" name="attendance_allowance" id="attendance_allowance">
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="overtime_allowance" class="fs-14 text-secondary fw-normal">Lembur</label>
+                                            <input type="text" class="form-control border-0 fs-14" name="overtime_allowance" id="overtime_allowance">
                                         </div>
                                     </div>
                                 </div>

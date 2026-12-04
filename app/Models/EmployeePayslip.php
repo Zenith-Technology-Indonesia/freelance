@@ -24,6 +24,8 @@ class EmployeePayslip extends Model
         'basic_salary',
         'positional_allowance',
         'transportation_allowance',
+        'attendance_allowance',
+        'overtime_allowance',
         'bpjs_allowance',
         'bpjs_tenaga_kerja_allowance',
         'pension_allowance',

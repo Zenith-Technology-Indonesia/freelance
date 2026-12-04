@@ -218,6 +218,8 @@ function getEmployeeSalaryPayslipData(month,year)
                 basicRow.find('.gaji').text('Rp '+parseInt(salary.take_home_pay).toLocaleString('id-ID'));
                 basicRow.find('.gaji-pokok').text(parseInt(salary.basic_salary).toLocaleString('id-ID'));
                 basicRow.find('.jabatan').text(parseInt(salary.positional_allowance).toLocaleString('id-ID'));
+                basicRow.find('.attendance-allowance').text(parseInt(salary.attendance_allowance || 0).toLocaleString('id-ID'));
+                basicRow.find('.overtime-allowance').text(parseInt(salary.overtime_allowance || 0).toLocaleString('id-ID'));
                 basicRow.find('.bpjs-kesehatan, .bpjs-allowance').text(parseInt(salary.bpjs_allowance).toLocaleString('id-ID'));
                 basicRow.find('.bpjs-tk, .bpjs-tenaga-kerja-allowance').text(parseInt(salary.bpjs_tenaga_kerja_allowance).toLocaleString('id-ID'));
                 basicRow.find('.pensiun, .pension-allowance').text(parseInt(salary.pension_allowance).toLocaleString('id-ID'));
@@ -225,6 +227,8 @@ function getEmployeeSalaryPayslipData(month,year)
 
             $('.set-row .gaji-pokok').text('0');
             $('.set-row .jabatan').text('0');
+            $('.set-row .attendance-allowance').text('0');
+            $('.set-row .overtime-allowance').text('0');
             $('.set-row .bpjs-kesehatan, .set-row .bpjs-allowance').text('0');
             $('.set-row .bpjs-tk, .set-row .bpjs-tenaga-kerja-allowance').text('0');
             $('.set-row .pensiun, .set-row .pension-allowance').text('0');
@@ -241,6 +245,8 @@ function getEmployeeSalaryPayslipData(month,year)
                 const basicSalaryPrev = Number(prev.basic_salary) || 0;
                 const positionalAllowancePrev = Number(prev.positional_allowance) || 0;
                 const transportationAllowancePrev = Number(prev.transportation_allowance) || 0;
+                const attendanceAllowancePrev = Number(prev.attendance_allowance) || 0;
+                const overtimeAllowancePrev = Number(prev.overtime_allowance) || 0;
                 const bpjsAllowancePrev = Number(prev.bpjs_allowance) || 0;
                 const bpjsTenagaKerjaAllowancePrev = Number(prev.bpjs_tenaga_kerja_allowance) || 0;
                 const pensionAllowancePrev = Number(prev.pension_allowance) || 0;
@@ -256,6 +262,8 @@ function getEmployeeSalaryPayslipData(month,year)
 
                 setRow.find('.gaji-pokok').text(parseInt(basicSalaryPrev).toLocaleString('id-ID'));
                 setRow.find('.jabatan').text(parseInt(positionalAllowancePrev).toLocaleString('id-ID'));
+                setRow.find('.attendance-allowance').text(parseInt(attendanceAllowancePrev).toLocaleString('id-ID'));
+                setRow.find('.overtime-allowance').text(parseInt(overtimeAllowancePrev).toLocaleString('id-ID'));
                 setRow.find('.bpjs-kesehatan, .bpjs-allowance').text(parseInt(bpjsAllowancePrev).toLocaleString('id-ID'));
                 setRow.find('.bpjs-tk, .bpjs-tenaga-kerja-allowance').text(parseInt(bpjsTenagaKerjaAllowancePrev).toLocaleString('id-ID'));
                 setRow.find('.pensiun, .pension-allowance').text(parseInt(pensionAllowancePrev).toLocaleString('id-ID'));
@@ -266,6 +274,8 @@ function getEmployeeSalaryPayslipData(month,year)
                 const thpPrev = basicSalaryPrev
                     + positionalAllowancePrev
                     + transportationAllowancePrev
+                    + attendanceAllowancePrev
+                    + overtimeAllowancePrev
                     + bpjsAllowancePrev
                     + bpjsTenagaKerjaAllowancePrev
                     + pensionAllowancePrev
@@ -288,6 +298,8 @@ function getEmployeeSalaryPayslipData(month,year)
 
                 setRow.find('.gaji-pokok').text(parseInt(salary.prorate_basic_salary).toLocaleString('id-ID'));
                 setRow.find('.jabatan').text(parseInt(salary.prorate_positional_allowance).toLocaleString('id-ID'));
+                setRow.find('.attendance-allowance').text(parseInt(salary.attendance_allowance || 0).toLocaleString('id-ID'));
+                setRow.find('.overtime-allowance').text(parseInt(salary.overtime_allowance || 0).toLocaleString('id-ID'));
                 setRow.find('.bpjs-kesehatan, .bpjs-allowance').text(parseInt(salary.prorate_bpjs_allowance).toLocaleString('id-ID'));
                 setRow.find('.bpjs-tk, .bpjs-tenaga-kerja-allowance').text(parseInt(salary.prorate_bpjs_tenaga_kerja_allowance).toLocaleString('id-ID'));
                 setRow.find('.pensiun, .pension-allowance').text(parseInt(salary.prorate_pension_allowance).toLocaleString('id-ID'));
@@ -444,6 +456,8 @@ async function getEmployeeSalaryPayslipDetail(employeeId,month,year)
             $('#modalSalaryEdit [name="basic_salary"]').val(parseSalaryInput(salarySource.basic_salary));
             $('#modalSalaryEdit [name="positional_allowance"]').val(parseSalaryInput(salarySource.positional_allowance));
             $('#modalSalaryEdit [name="transportation_allowance"]').val(parseSalaryInput(salarySource.transportation_allowance));
+            $('#modalSalaryEdit [name="attendance_allowance"]').val(parseSalaryInput(salarySource.attendance_allowance));
+            $('#modalSalaryEdit [name="overtime_allowance"]').val(parseSalaryInput(salarySource.overtime_allowance));
             $('#modalSalaryEdit [name="bpjs_allowance"]').val(parseSalaryInput(salarySource.bpjs_allowance));
             $('#modalSalaryEdit [name="bpjs_tenaga_kerja_allowance"]').val(parseSalaryInput(salarySource.bpjs_tenaga_kerja_allowance));
             $('#modalSalaryEdit [name="pension_allowance"]').val(parseSalaryInput(salarySource.pension_allowance));
@@ -582,7 +596,7 @@ $('#modalSalaryEdit [name="thr"], #modalSalaryEdit [name="kompensasi_pkwt"], #mo
 });
 
 
-$('#modalSalaryEdit [name="active_day"], #modalSalaryEdit [name="working_day"], #modalSalaryEdit [name="meal_day"], #modalSalaryEdit [name="attendance_not_complete"], #modalSalaryEdit [name="basic_salary"], #modalSalaryEdit [name="positional_allowance"], #modalSalaryEdit [name="transportation_allowance"], #modalSalaryEdit [name="bpjs_allowance"], #modalSalaryEdit [name="bpjs_tenaga_kerja_allowance"], #modalSalaryEdit [name="pension_allowance"]').on('input change', function(){
+$('#modalSalaryEdit [name="active_day"], #modalSalaryEdit [name="working_day"], #modalSalaryEdit [name="meal_day"], #modalSalaryEdit [name="attendance_not_complete"], #modalSalaryEdit [name="basic_salary"], #modalSalaryEdit [name="positional_allowance"], #modalSalaryEdit [name="transportation_allowance"], #modalSalaryEdit [name="attendance_allowance"], #modalSalaryEdit [name="overtime_allowance"], #modalSalaryEdit [name="bpjs_allowance"], #modalSalaryEdit [name="bpjs_tenaga_kerja_allowance"], #modalSalaryEdit [name="pension_allowance"]').on('input change', function(){
     countSalary();
 });
 
@@ -592,6 +606,8 @@ function countSalary(){
     let basicSalaryInput = parseSalaryInput($('#modalSalaryEdit [name="basic_salary"]').val());
     let positionalAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="positional_allowance"]').val());
     let transportationAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="transportation_allowance"]').val());
+    let attendanceAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="attendance_allowance"]').val());
+    let overtimeAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="overtime_allowance"]').val());
     let bpjsAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="bpjs_allowance"]').val());
     let bpjsTenagaKerjaAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="bpjs_tenaga_kerja_allowance"]').val());
     let pensionAllowanceInput = parseSalaryInput($('#modalSalaryEdit [name="pension_allowance"]').val());
@@ -632,11 +648,13 @@ function countSalary(){
     let basicSalary = basicSalaryInput > 0 ? basicSalaryInput : parseSalaryInput(salarySource.basic_salary);
     let positionalAllowance = positionalAllowanceInput > 0 ? positionalAllowanceInput : parseSalaryInput(salarySource.positional_allowance);
     let transportationAllowance = transportationAllowanceInput > 0 ? transportationAllowanceInput : parseSalaryInput(salarySource.transportation_allowance);
+    let attendanceAllowance = attendanceAllowanceInput;
+    let overtimeAllowance = overtimeAllowanceInput;
     let bpjsAllowance = bpjsAllowanceInput > 0 ? bpjsAllowanceInput : parseSalaryInput(salarySource.bpjs_allowance);
     let bpjsTenagaKerjaAllowance = bpjsTenagaKerjaAllowanceInput > 0 ? bpjsTenagaKerjaAllowanceInput : parseSalaryInput(salarySource.bpjs_tenaga_kerja_allowance);
     let pensionAllowance = pensionAllowanceInput > 0 ? pensionAllowanceInput : parseSalaryInput(salarySource.pension_allowance);
 
-    let thp = basicSalary - attendanceNotComplete - totalDeduction + positionalAllowance + transportationAllowance + bpjsAllowance + bpjsTenagaKerjaAllowance + pensionAllowance + kompensasiPkwt + thr;
+    let thp = basicSalary - attendanceNotComplete - totalDeduction + positionalAllowance + transportationAllowance + attendanceAllowance + overtimeAllowance + bpjsAllowance + bpjsTenagaKerjaAllowance + pensionAllowance + kompensasiPkwt + thr;
 
     $('#modalSalaryEdit .employee-salary-thp').text(formatRupiah(thp));
 }
