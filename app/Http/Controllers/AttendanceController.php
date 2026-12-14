@@ -20,6 +20,7 @@ use App\Models\AttendanceTracking;
 use App\Helpers\DeviceHelper;
 use App\Helpers\ActivityHelper;
 use Illuminate\Http\Request;
+use App\Services\AttendanceCheckoutShiftResolver;
 
 class AttendanceController extends Controller
 
@@ -1019,15 +1020,16 @@ class AttendanceController extends Controller
                 ->where('employee_id', $employee->id)
                 ->whereDate('date_shift', $dateAttendance)
                 ->first();
-            // Prefer shift snapshot stored on attendance to keep checkout validation
-            // consistent with the exact shift used during check-in.
+            // The shift assigned to this date is authoritative; keep the attendance
+            // snapshot as a fallback for records without a per-date assignment.
             if (!$isSecurityGuard) {
-                $attendanceShiftStart = $attendance->shift_time_start
-                    ?: $attendanceEmployeeShift?->shift?->time_start
-                    ?: $employee->shift->time_start;
-                $attendanceShiftEnd = $attendance->shift_time_end
-                    ?: $attendanceEmployeeShift?->shift?->time_end
-                    ?: $employee->shift->time_end;
+                $attendanceShift = AttendanceCheckoutShiftResolver::resolve(
+                    $attendance,
+                    $attendanceEmployeeShift,
+                    $employee->shift
+                );
+                $attendanceShiftStart = $attendanceShift['start'];
+                $attendanceShiftEnd = $attendanceShift['end'];
                 $shiftStartAt = Carbon::parse($dateAttendance.' '.$attendanceShiftStart);
                 $shiftEndAt = Carbon::parse($dateAttendance.' '.$attendanceShiftEnd);
 
