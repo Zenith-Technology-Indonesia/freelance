@@ -558,16 +558,138 @@ $('#modalAttendanceEdit [name="attendance_status"]').on('change',function(){
 });
 
 
-$('#btn-download-xlsx').on('click',function(){
-    
+const attendanceExportModalElement = document.getElementById('attendanceExportFilterModal');
+const attendanceExportModal = bootstrap.Modal.getOrCreateInstance(attendanceExportModalElement);
+const attendanceExportFilters = window.attendanceExportFilters || {
+    employees: [],
+    divisions: [],
+    superadmin: false,
+};
+
+function addAttendanceExportSiteOption(division) {
+    const option = document.createElement('li');
+    const button = document.createElement('button');
+    const name = document.createElement('span');
+    const partners = document.createElement('small');
+
+    button.type = 'button';
+    button.className = 'dropdown-item attendance-export-site-option rounded-2';
+    button.dataset.divisionId = division.id;
+    name.className = 'd-block';
+    name.textContent = division.name;
+    button.appendChild(name);
+
+    if (division.partner_name) {
+        partners.className = 'attendance-export-site-partners';
+        partners.textContent = division.partner_name;
+        button.appendChild(partners);
+    }
+
+    option.appendChild(button);
+    $('#attendanceExportDivisionOptions').append(option);
+}
+
+function refreshAttendanceExportOptions() {
+    const departmentId = attendanceExportFilters.superadmin
+        ? $('#attendanceExportDepartment').val()
+        : '';
+    const divisionSelect = $('#attendanceExportDivision');
+    const selectedDivisionId = divisionSelect.val();
+    const canChooseDivision = !attendanceExportFilters.superadmin || Boolean(departmentId);
+    const divisions = canChooseDivision
+        ? attendanceExportFilters.divisions.filter((division) => {
+            return !departmentId || String(division.department_id) === String(departmentId);
+        })
+        : [];
+    $('#attendanceExportDivisionToggle').prop('disabled', !canChooseDivision);
+
+    if (!divisions.some((division) => String(division.id) === String(selectedDivisionId))) {
+        divisionSelect.val('');
+    }
+
+    const siteOptions = $('#attendanceExportDivisionOptions').empty();
+    const allSitesOption = document.createElement('li');
+    const allSitesButton = document.createElement('button');
+    allSitesButton.type = 'button';
+    allSitesButton.className = 'dropdown-item rounded-2';
+    allSitesButton.dataset.divisionId = '';
+    allSitesButton.textContent = attendanceExportFilters.allSitesLabel;
+    allSitesOption.append(allSitesButton);
+    siteOptions.append(allSitesOption);
+
+    divisions.forEach((division) => {
+        addAttendanceExportSiteOption(division);
+    });
+
+    const selectedDivision = divisions.find((division) => String(division.id) === String(divisionSelect.val()));
+    $('#attendanceExportDivisionLabel').text(selectedDivision?.name || attendanceExportFilters.allSitesLabel);
+
+    refreshAttendanceExportEmployees();
+}
+
+function refreshAttendanceExportEmployees() {
+    const departmentId = attendanceExportFilters.superadmin
+        ? $('#attendanceExportDepartment').val()
+        : '';
+    const divisionId = $('#attendanceExportDivision').val();
+    const employeeSelect = $('#attendanceExportEmployee');
+    const canChooseEmployee = Boolean(divisionId)
+        && (!attendanceExportFilters.superadmin || Boolean(departmentId));
+    if (!canChooseEmployee) {
+        employeeSelect.val('');
+    }
+    const selectedEmployeeId = employeeSelect.val();
+    const employees = attendanceExportFilters.employees.filter((employee) => {
+        return (!departmentId || String(employee.department_id) === String(departmentId))
+            && (!divisionId || String(employee.division_id) === String(divisionId));
+    });
+
+    employeeSelect.empty().append(new Option(attendanceExportFilters.allEmployeesLabel, ''));
+    employees.forEach((employee) => {
+        employeeSelect.append(new Option(employee.name, employee.id));
+    });
+    employeeSelect.prop('disabled', !canChooseEmployee || employees.length === 0);
+
+    if (employees.some((employee) => String(employee.id) === String(selectedEmployeeId))) {
+        employeeSelect.val(selectedEmployeeId);
+    }
+}
+
+$('#attendanceExportDepartment').on('change', refreshAttendanceExportOptions);
+$('#attendanceExportDivisionOptions').on('click', '[data-division-id]', function () {
+    const divisionId = this.dataset.divisionId || '';
+    $('#attendanceExportDivision').val(divisionId);
+    const selectedDivision = attendanceExportFilters.divisions.find((division) => String(division.id) === String(divisionId));
+    $('#attendanceExportDivisionLabel').text(selectedDivision?.name || attendanceExportFilters.allSitesLabel);
+    refreshAttendanceExportEmployees();
+});
+refreshAttendanceExportOptions();
+
+$('#btn-download-xlsx').on('click', function () {
+    attendanceExportModal.show();
+});
+
+$('#confirm-attendance-export').on('click', function () {
     const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-    
-    let currentYear = CURRENT_DATE.getFullYear();
-
+    const currentYear = CURRENT_DATE.getFullYear();
     const monthName = months[CURRENT_DATE.getMonth()];
+    const exportUrl = new URL(
+        `${appUrl}/attendance_tracking/export-attendance-monthly/attendance_${currentYear}_${monthName}.xlsx`,
+        window.location.origin
+    );
 
-    window.location.href = `${appUrl}/attendance_tracking/export-attendance-monthly/attendance_${currentYear}_${monthName}.xlsx`;
+    if (attendanceExportFilters.superadmin && $('#attendanceExportDepartment').val()) {
+        exportUrl.searchParams.set('department_id', $('#attendanceExportDepartment').val());
+    }
+    if ($('#attendanceExportDivision').val()) {
+        exportUrl.searchParams.set('division_id', $('#attendanceExportDivision').val());
+    }
+    if ($('#attendanceExportEmployee').val()) {
+        exportUrl.searchParams.set('employee_id', $('#attendanceExportEmployee').val());
+    }
 
+    window.location.href = exportUrl.toString();
+    attendanceExportModal.hide();
 });
 
 

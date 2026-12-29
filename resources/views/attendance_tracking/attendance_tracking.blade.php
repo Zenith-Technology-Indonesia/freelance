@@ -34,6 +34,56 @@
         
     </div>
 
+    <div class="modal fade" id="attendanceExportFilterModal" tabindex="-1" aria-labelledby="attendanceExportFilterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4 bg-default-1">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-semibold" id="attendanceExportFilterTitle">{{ __('attendance_tracking.export_filter.title') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('attendance_tracking.close') }}"></button>
+                </div>
+                <div class="modal-body">
+                    @unless ($exportIsSuperadmin)
+                        <div class="p-3 mb-3 bg-default-1 rounded-3 fs-14">
+                            {{ __('attendance_tracking.export_filter.auto_partner') }}
+                            <strong>{{ $exportPartnerName ?: '-' }}</strong>
+                        </div>
+                    @endunless
+                    @if ($exportIsSuperadmin)
+                        <div class="mb-3">
+                            <label for="attendanceExportDepartment" class="form-label fs-14">{{ __('attendance_tracking.export_filter.department') }}</label>
+                            <select class="form-select border-0 shadow-none bg-default-1" id="attendanceExportDepartment">
+                                <option value="">{{ __('attendance_tracking.export_filter.all_departments') }}</option>
+                                @foreach ($exportDepartments as $department)
+                                    <option value="{{ $department->id }}">{{ $department->name_department }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    <div class="mb-3">
+                        <label class="form-label fs-14">{{ __('attendance_tracking.export_filter.site') }}</label>
+                        <div class="dropdown">
+                            <button class="form-select border-0 shadow-none bg-default-1 text-start" type="button" id="attendanceExportDivisionToggle" data-bs-toggle="dropdown" aria-expanded="false" @if ($exportIsSuperadmin) disabled @endif>
+                                <span id="attendanceExportDivisionLabel">{{ __('attendance_tracking.export_filter.all_sites') }}</span>
+                            </button>
+                            <ul class="dropdown-menu w-100 p-2" id="attendanceExportDivisionOptions"></ul>
+                            <input type="hidden" id="attendanceExportDivision" value="">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="attendanceExportEmployee" class="form-label fs-14">{{ __('attendance_tracking.export_filter.employee') }}</label>
+                        <select class="form-select border-0 shadow-none bg-default-1" id="attendanceExportEmployee" disabled>
+                            <option value="">{{ __('attendance_tracking.export_filter.all_employees') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top attendance-export-modal-footer">
+                    <button type="button" class="btn btn-default-modal border-0" data-bs-dismiss="modal">{{ __('attendance_tracking.cancel') }}</button>
+                    <button type="button" class="btn border-0 attendance-export-submit" id="confirm-attendance-export">{{ __('attendance_tracking.export_filter.download') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="calendar-container">
         <div class="row">
 
@@ -506,6 +556,19 @@
 
         <script>
             window.attendanceTrackingI18n = @js($attendanceTrackingI18n);
+            window.attendanceExportFilters = {
+                superadmin: @js($exportIsSuperadmin),
+                employees: @js($exportEmployees->map(fn ($item) => [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'partner_id' => $item->partner_id,
+                    'department_id' => $item->department_id,
+                    'division_id' => $item->division_id,
+                ])->values()),
+                divisions: @js($exportDivisions->values()),
+                allEmployeesLabel: @js(__('attendance_tracking.export_filter.all_employees')),
+                allSitesLabel: @js(__('attendance_tracking.export_filter.all_sites')),
+            };
         </script>
         <script src="{{ asset('asset/js/attendance_tracking.js')}}?v={{ time() }}"></script>
     </x-slot>

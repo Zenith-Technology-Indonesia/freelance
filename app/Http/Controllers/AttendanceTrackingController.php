@@ -24,6 +24,8 @@ use App\Models\Employee;
 use App\Models\EmployeeShift;
 use App\Models\EmployeeLeaveRequest;
 use App\Models\EmployeeOvertimeRequest;
+use App\Models\Department;
+use App\Models\Division;
 
 
 class AttendanceTrackingController extends Controller
@@ -38,6 +40,45 @@ class AttendanceTrackingController extends Controller
         $userType = strtoupper((string) ($user->user_type ?? ''));
         $userRole = strtoupper((string) ($user->user_role ?? ''));
 
+        $exportEmployees = Employee::query()
+            ->select('employees.id', 'employees.name', 'employees.partner_id', 'employees.department_id', 'employees.division_id')
+            ->join('users', 'employees.user_id', '=', 'users.id')
+            ->where('employees.status', 'ACTIVE')
+            ->whereNotIn('users.user_role', ['GENERAL_MANAGER', 'CEO'])
+            ->where(function ($query) {
+                $query->whereNull('users.user_type')
+                    ->orWhereNotIn(DB::raw('UPPER(TRIM(users.user_type))'), ['ADMIN', 'ADMINISTRATOR', 'SUPERADMIN']);
+            })
+            ->when(
+                $userType !== 'SUPERADMIN',
+                fn ($query) => $query->where('employees.partner_id', $currentEmployee?->partner_id ?? 0)
+            )
+            ->orderBy('employees.name')
+            ->get();
+
+        $departmentQuery = Department::where('status', '!=', 'DELETED');
+        $departments = $userType === 'SUPERADMIN'
+            ? (clone $departmentQuery)
+                ->whereRaw("UPPER(TRIM(name_department)) <> 'SUPERADMIN DEPARTMENT'")
+                ->orderBy('name_department')
+                ->get(['id', 'name_department'])
+            : collect();
+        $departmentNames = (clone $departmentQuery)->pluck('name_department', 'id');
+        $divisionQuery = Division::with('partner:id,partner_name')
+            ->where('status', '!=', 'DELETED');
+        if ($userType !== 'SUPERADMIN') {
+            $divisionQuery->where('partner_id', $currentEmployee?->partner_id ?? 0);
+        }
+        $divisions = $divisionQuery
+            ->orderBy('name_division')
+            ->get(['id', 'name_division', 'partner_id', 'department_id'])
+            ->map(fn ($division) => [
+                'id' => $division->id,
+                'name' => $division->name_division,
+                'partner_name' => $division->partner?->partner_name,
+                'department_id' => $division->department_id,
+                'department_name' => $departmentNames->get($division->department_id),
+            ]);
         
         $employee = Employee::select('employees.id','employees.user_id','employees.weekday_off','employees.department_id','employees.division_id','employees.name','employees.status','employees.photo',
             'job_list.job_name'
@@ -60,7 +101,12 @@ class AttendanceTrackingController extends Controller
             ->get();
 
         return view('attendance_tracking.attendance_tracking',[
-            'employee' => $employee
+            'employee' => $employee,
+            'exportEmployees' => $exportEmployees,
+            'exportDepartments' => $departments,
+            'exportDivisions' => $divisions,
+            'exportIsSuperadmin' => $userType === 'SUPERADMIN',
+            'exportPartnerName' => $currentEmployee?->partner?->partner_name,
         ]);
     }
 
@@ -205,7 +251,7 @@ class AttendanceTrackingController extends Controller
         }
     }
 
-    public function exportAttendanceMonthly($year,$month){
+    public function exportAttendanceMonthly(Request $request, $year, $month){
 
         $user = auth()->user();
         $userId = auth()->user()->id;
@@ -214,6 +260,12 @@ class AttendanceTrackingController extends Controller
         
         $userType = strtoupper((string) ($user->user_type ?? ''));
         $userRole = strtoupper((string) ($user->user_role ?? ''));
+
+        $filters = $request->validate([
+            'department_id' => 'nullable|integer|exists:departments,id',
+            'division_id' => 'nullable|integer|exists:divisions,id',
+            'employee_id' => 'nullable|integer|exists:employees,id',
+        ]);
 
         $monthFull = $month;
         $month = Carbon::parse($month)->format('n');
@@ -229,8 +281,19 @@ class AttendanceTrackingController extends Controller
             ->join('users','employees.user_id','=','users.id')
             ->where('employees.status',"ACTIVE");
             
-        if ($userType !== 'SUPERADMIN') {
-            $employee->where('employees.department_id', $currentEmployee?->department_id ?? 0);
+        if ($userType === 'SUPERADMIN') {
+            if (!empty($filters['department_id'])) {
+                $employee->where('employees.department_id', $filters['department_id']);
+            }
+        } else {
+            $employee->where('employees.partner_id', $currentEmployee?->partner_id ?? 0);
+        }
+
+        if (!empty($filters['division_id'])) {
+            $employee->where('employees.division_id', $filters['division_id']);
+        }
+        if (!empty($filters['employee_id'])) {
+            $employee->where('employees.id', $filters['employee_id']);
         }
 
         $employee = $employee

@@ -55,6 +55,48 @@
     color: #1c1d21;
 }
 
+.attendance-export-modal-footer{
+    display: flex;
+    gap: 8px;
+}
+
+.attendance-export-modal-footer > button{
+    flex: 1 1 50%;
+    width: 50%;
+    margin: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+}
+
+.attendance-export-submit{
+    background-color: #444;
+    color: #fff;
+}
+
+.attendance-export-submit:hover,
+.attendance-export-submit:focus,
+.attendance-export-submit:active{
+    background-color: #333 !important;
+    color: #fff !important;
+}
+
+.attendance-export-site-option{
+    white-space: normal;
+}
+
+.attendance-export-site-option:hover,
+.attendance-export-site-option:focus,
+.attendance-export-site-option:active{
+    background-color: rgb(240, 241, 248);
+}
+
+.attendance-export-site-partners{
+    display: block;
+    color: #888;
+    font-size: 8px;
+    line-height: 1.2;
+}
+
 .btn-default-dark-modal {
     background-color: #313131;
     color: #e3e4ee;
