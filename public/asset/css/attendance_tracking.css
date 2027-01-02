@@ -217,7 +217,17 @@
     padding: 4px 8px;
 }
 
-.dropdown-month .btn-dropdown-month{
+.month-year{
+    display: flex;
+    align-items: center;
+}
+
+.month-year .dropdown{
+    display: inline-block;
+}
+
+.dropdown-month .btn-dropdown-month,
+.dropdown-year .btn-dropdown-year{
     border: 0px;
     white-space: nowrap;
     border-radius: 10px;
@@ -227,30 +237,36 @@
     cursor: pointer;
 }
 
-.dropdown-month .dropdown-menu{
+.dropdown-month .dropdown-menu,
+.dropdown-year .dropdown-menu{
     max-height: calc(100vh - 280px);
     overflow: auto;
 }
 
-.dropdown-month .dropdown-menu::-webkit-scrollbar {
+.dropdown-month .dropdown-menu::-webkit-scrollbar,
+.dropdown-year .dropdown-menu::-webkit-scrollbar {
     width: 5px;
     height: 5px;
     background-color: #9ca3af4c;
 }
 
-.dropdown-month .dropdown-menu::-webkit-scrollbar-thumb {
+.dropdown-month .dropdown-menu::-webkit-scrollbar-thumb,
+.dropdown-year .dropdown-menu::-webkit-scrollbar-thumb {
     background-color: #9ca3af7e;
     border-radius: 4px;
 }
 
 
-.dropdown-month .dropdown-toggle::after {
+.dropdown-month .dropdown-toggle::after,
+.dropdown-year .dropdown-toggle::after {
     margin-left: 10px;
     opacity: 0.9;
 }
 
 .dropdown-month .dropdown-item:active,
-.dropdown-month .dropdown-item:hover{
+.dropdown-month .dropdown-item:hover,
+.dropdown-year .dropdown-item:active,
+.dropdown-year .dropdown-item:hover{
     background-color: #E9EEF4;
     color: #313642;
     cursor: pointer;
@@ -263,6 +279,10 @@
     color: #2A3542;
     font-weight: 400;
     margin-left: 10px;
+}
+
+.dropdown-year .btn-dropdown-year{
+    margin-left: 4px;
 }
 
 .calendar-next-month,
@@ -283,6 +303,12 @@
 .data-fullscreen:active,
 .dropdown-month .btn-dropdown-month:hover,
 .dropdown-month .btn-dropdown-month:active{
+    color: #313642 !important;
+    background-color: #E9EEF4 !important;
+}
+
+.dropdown-year .btn-dropdown-year:hover,
+.dropdown-year .btn-dropdown-year:active{
     color: #313642 !important;
     background-color: #E9EEF4 !important;
 }

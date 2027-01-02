@@ -110,6 +110,21 @@ function renderCalendar(year, month) {
 
 renderCalendar(CURRENT_DATE.getFullYear(), CURRENT_DATE.getMonth());
 
+function populateAttendanceYearOptions() {
+    const currentYear = CURRENT_DATE.getFullYear();
+    const yearOptions = $('#attendance-year-options').empty();
+
+    for (let year = currentYear; year >= 2000; year--) {
+        const item = $('<li>')
+            .attr('data-year', year)
+            .addClass('dropdown-item year-item fs-14')
+            .text(year);
+        yearOptions.append(item);
+    }
+}
+
+populateAttendanceYearOptions();
+
 $('.calendar-prev-month').click(function() {
     CURRENT_DATE.setMonth(CURRENT_DATE.getMonth() - 1);
     renderCalendar(CURRENT_DATE.getFullYear(), CURRENT_DATE.getMonth());
@@ -128,6 +143,13 @@ $(document).on('click','.dropdown-month .month-item',function(){
     renderCalendar(CURRENT_DATE.getFullYear(), CURRENT_DATE.getMonth());
 
     //$('.dropdown-month.show').removeClass('show');
+});
+
+$(document).on('click','.dropdown-year .year-item',function(){
+    const year = parseInt($(this).attr('data-year'));
+    CURRENT_DATE.setDate(1);
+    CURRENT_DATE.setFullYear(year);
+    renderCalendar(CURRENT_DATE.getFullYear(), CURRENT_DATE.getMonth());
 });
 
 

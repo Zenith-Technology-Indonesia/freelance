@@ -39,6 +39,8 @@ class AttendanceTrackingController extends Controller
         
         $userType = strtoupper((string) ($user->user_type ?? ''));
         $userRole = strtoupper((string) ($user->user_role ?? ''));
+        $isAdmin = in_array($userType, ['ADMIN', 'ADMINISTRATOR'], true)
+            || in_array($userRole, ['ADMIN', 'ADMINISTRATOR'], true);
 
         $exportEmployees = Employee::query()
             ->select('employees.id', 'employees.name', 'employees.partner_id', 'employees.department_id', 'employees.division_id')
@@ -50,8 +52,16 @@ class AttendanceTrackingController extends Controller
                     ->orWhereNotIn(DB::raw('UPPER(TRIM(users.user_type))'), ['ADMIN', 'ADMINISTRATOR', 'SUPERADMIN']);
             })
             ->when(
-                $userType !== 'SUPERADMIN',
+                $userType !== 'SUPERADMIN' && !$isAdmin,
                 fn ($query) => $query->where('employees.partner_id', $currentEmployee?->partner_id ?? 0)
+            )
+            ->when(
+                $isAdmin && $currentEmployee?->division_id,
+                fn ($query) => $query->where('employees.division_id', '!=', $currentEmployee->division_id)
+            )
+            ->when(
+                $isAdmin && $currentEmployee?->department_id,
+                fn ($query) => $query->where('employees.department_id', $currentEmployee->department_id)
             )
             ->orderBy('employees.name')
             ->get();
@@ -66,10 +76,18 @@ class AttendanceTrackingController extends Controller
         $departmentNames = (clone $departmentQuery)->pluck('name_department', 'id');
         $divisionQuery = Division::with('partner:id,partner_name')
             ->where('status', '!=', 'DELETED');
-        if ($userType !== 'SUPERADMIN') {
+        if ($userType !== 'SUPERADMIN' && !$isAdmin) {
             $divisionQuery->where('partner_id', $currentEmployee?->partner_id ?? 0);
         }
         $divisions = $divisionQuery
+            ->when(
+                $isAdmin && $currentEmployee?->department_id,
+                fn ($query) => $query->where('divisions.department_id', $currentEmployee->department_id)
+            )
+            ->when(
+                $isAdmin && $currentEmployee?->division_id,
+                fn ($query) => $query->where('divisions.id', '!=', $currentEmployee->division_id)
+            )
             ->orderBy('name_division')
             ->get(['id', 'name_division', 'partner_id', 'department_id'])
             ->map(fn ($division) => [
@@ -106,6 +124,7 @@ class AttendanceTrackingController extends Controller
             'exportDepartments' => $departments,
             'exportDivisions' => $divisions,
             'exportIsSuperadmin' => $userType === 'SUPERADMIN',
+            'exportIsAdmin' => $isAdmin,
             'exportPartnerName' => $currentEmployee?->partner?->partner_name,
         ]);
     }
@@ -260,6 +279,8 @@ class AttendanceTrackingController extends Controller
         
         $userType = strtoupper((string) ($user->user_type ?? ''));
         $userRole = strtoupper((string) ($user->user_role ?? ''));
+        $isAdmin = in_array($userType, ['ADMIN', 'ADMINISTRATOR'], true)
+            || in_array($userRole, ['ADMIN', 'ADMINISTRATOR'], true);
 
         $filters = $request->validate([
             'department_id' => 'nullable|integer|exists:departments,id',
@@ -285,8 +306,15 @@ class AttendanceTrackingController extends Controller
             if (!empty($filters['department_id'])) {
                 $employee->where('employees.department_id', $filters['department_id']);
             }
-        } else {
+        } elseif (!$isAdmin) {
             $employee->where('employees.partner_id', $currentEmployee?->partner_id ?? 0);
+        }
+
+        if ($isAdmin && $currentEmployee?->division_id) {
+            $employee->where('employees.division_id', '!=', $currentEmployee->division_id);
+        }
+        if ($isAdmin && $currentEmployee?->department_id) {
+            $employee->where('employees.department_id', $currentEmployee->department_id);
         }
 
         if (!empty($filters['division_id'])) {
@@ -763,6 +791,9 @@ class AttendanceTrackingController extends Controller
         $user = auth()->user();
         $currentEmployee = $user?->employee;
         $userType = strtoupper((string) ($user?->user_type ?? ''));
+        $userRole = strtoupper((string) ($user?->user_role ?? ''));
+        $isAdmin = in_array($userType, ['ADMIN', 'ADMINISTRATOR'], true)
+            || in_array($userRole, ['ADMIN', 'ADMINISTRATOR'], true);
 
         $filters = $request->validate([
             'department_id' => 'nullable|integer|exists:departments,id',
@@ -789,8 +820,15 @@ class AttendanceTrackingController extends Controller
             if (!empty($filters['department_id'])) {
                 $employeeQuery->where('employees.department_id', $filters['department_id']);
             }
-        } else {
+        } elseif (!$isAdmin) {
             $employeeQuery->where('employees.partner_id', $currentEmployee?->partner_id ?? 0);
+        }
+
+        if ($isAdmin && $currentEmployee?->division_id) {
+            $employeeQuery->where('employees.division_id', '!=', $currentEmployee->division_id);
+        }
+        if ($isAdmin && $currentEmployee?->department_id) {
+            $employeeQuery->where('employees.department_id', $currentEmployee->department_id);
         }
 
         if (!empty($filters['division_id'])) {

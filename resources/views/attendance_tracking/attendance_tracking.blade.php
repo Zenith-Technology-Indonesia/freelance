@@ -42,7 +42,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('attendance_tracking.close') }}"></button>
                 </div>
                 <div class="modal-body">
-                    @unless ($exportIsSuperadmin)
+                    @unless ($exportIsSuperadmin || $exportIsAdmin)
                         <div class="p-3 mb-3 bg-default-1 rounded-3 fs-14">
                             {{ __('attendance_tracking.export_filter.auto_partner') }}
                             <strong>{{ $exportPartnerName ?: '-' }}</strong>
@@ -93,15 +93,12 @@
                     <div class="header-calendar">
 
                         <div class="d-flex align-items-center">
-                            <div class="month-year w-100">
+                            <div class="month-year w-100 d-flex align-items-center">
 
-                                <div class="dropdown dropdown-month">
+                                <div class="dropdown dropdown-month d-inline-block">
                                     <div class="dropdown-toggle btn btn-dropdown-month ps-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         
-                                        <div class="d-inline-flex align-items-center">
-                                            <span class="calendar-month">{{ now()->locale(app()->getLocale())->translatedFormat('F') }}</span>
-                                            <span class="calendar-year">{{ date('Y') }}</span>
-                                        </div>
+                                        <span class="calendar-month">{{ now()->locale(app()->getLocale())->translatedFormat('F') }}</span>
 
                                     </div>
 
@@ -117,6 +114,12 @@
                                     </ul>
                                 </div>
 
+                                <div class="dropdown dropdown-year d-inline-block">
+                                    <div class="dropdown-toggle btn btn-dropdown-year" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <span class="calendar-year">{{ date('Y') }}</span>
+                                    </div>
+                                    <ul class="dropdown-menu border-0 shadow-sm bg-default-1 rounded-3" id="attendance-year-options"></ul>
+                                </div>
                                 
                             </div>
                             <div class="box-view-control white-space-nowrap" >
@@ -558,6 +561,7 @@
             window.attendanceTrackingI18n = @js($attendanceTrackingI18n);
             window.attendanceExportFilters = {
                 superadmin: @js($exportIsSuperadmin),
+                admin: @js($exportIsAdmin),
                 employees: @js($exportEmployees->map(fn ($item) => [
                     'id' => $item->id,
                     'name' => $item->name,
