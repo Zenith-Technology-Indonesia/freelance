@@ -674,7 +674,7 @@ $('#confirm-attendance-export').on('click', function () {
     const currentYear = CURRENT_DATE.getFullYear();
     const monthName = months[CURRENT_DATE.getMonth()];
     const exportUrl = new URL(
-        `${appUrl}/attendance_tracking/export-attendance-monthly/attendance_${currentYear}_${monthName}.xlsx`,
+        `${appUrl}/attendance_tracking/export-attendance-tracking/attendance_${currentYear}_${monthName}.xlsx`,
         window.location.origin
     );
 

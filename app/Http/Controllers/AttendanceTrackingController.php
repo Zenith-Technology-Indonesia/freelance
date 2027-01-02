@@ -758,6 +758,173 @@ class AttendanceTrackingController extends Controller
 
     }
 
+    public function exportAttendanceTracking(Request $request, $year, $month)
+    {
+        $user = auth()->user();
+        $currentEmployee = $user?->employee;
+        $userType = strtoupper((string) ($user?->user_type ?? ''));
+
+        $filters = $request->validate([
+            'department_id' => 'nullable|integer|exists:departments,id',
+            'division_id' => 'nullable|integer|exists:divisions,id',
+            'employee_id' => 'nullable|integer|exists:employees,id',
+        ]);
+
+        $month = Carbon::parse($month)->format('n');
+        $year = Carbon::parse($year)->format('Y');
+        $firstDayOfMonth = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
+        $lastDayOfMonth = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
+
+        $employeeQuery = Employee::query()
+            ->select('employees.id')
+            ->join('users', 'employees.user_id', '=', 'users.id')
+            ->where('employees.status', 'ACTIVE')
+            ->whereNotIn('users.user_role', ['GENERAL_MANAGER', 'CEO'])
+            ->where(function ($query) {
+                $query->whereNull('users.user_type')
+                    ->orWhereNotIn(DB::raw('UPPER(TRIM(users.user_type))'), ['ADMIN', 'ADMINISTRATOR', 'SUPERADMIN']);
+            });
+
+        if ($userType === 'SUPERADMIN') {
+            if (!empty($filters['department_id'])) {
+                $employeeQuery->where('employees.department_id', $filters['department_id']);
+            }
+        } else {
+            $employeeQuery->where('employees.partner_id', $currentEmployee?->partner_id ?? 0);
+        }
+
+        if (!empty($filters['division_id'])) {
+            $employeeQuery->where('employees.division_id', $filters['division_id']);
+        }
+        if (!empty($filters['employee_id'])) {
+            $employeeQuery->where('employees.id', $filters['employee_id']);
+        }
+
+        $employeeIds = $employeeQuery->pluck('employees.id');
+
+        $attendances = Attendance::with([
+            'employee.officeModel',
+            'employee.division',
+            'attendanceTrackings' => fn ($query) => $query->orderBy('date_time')->orderBy('id'),
+        ])
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('date_attendance', [$firstDayOfMonth, $lastDayOfMonth])
+            ->where('status', '!=', 'ABSENT')
+            ->whereNotNull('time_in')
+            ->orderBy('date_attendance')
+            ->orderBy('employee_id')
+            ->get();
+
+        $spreadsheet = new Spreadsheet();
+        $worksheet = $spreadsheet->getActiveSheet();
+        $worksheet->setTitle('ABSENSI PUNCHLIST');
+
+        $headers = [
+            'index',
+            'Date',
+            'BULAN',
+            'Work Location',
+            'Punch Location',
+            'ID Number',
+            'Name',
+            'Check In',
+            'Check out',
+            'Total Punches',
+            'Duration',
+            'TELAT',
+            'KETERANGAN',
+        ];
+
+        foreach ($headers as $index => $header) {
+            $column = Coordinate::stringFromColumnIndex($index + 1);
+            $worksheet->setCellValue($column.'1', $header);
+        }
+
+        $worksheet->getStyle('A1:M1')->applyFromArray([
+            'font' => ['bold' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+        $worksheet->freezePane('A2');
+        $worksheet->setAutoFilter('A1:M'.($attendances->count() + 1));
+
+        $timeToSeconds = function (?string $time): int {
+            if (!$time || !preg_match('/^(\d{1,3}):(\d{2}):(\d{2})(?:\.\d+)?$/', $time, $matches)) {
+                return 0;
+            }
+
+            return ((int) $matches[1] * 3600) + ((int) $matches[2] * 60) + (int) $matches[3];
+        };
+
+        $row = 2;
+        foreach ($attendances as $index => $attendance) {
+            $employeeItem = $attendance->employee;
+            $date = Carbon::parse($attendance->date_attendance);
+            $trackings = $attendance->attendanceTrackings;
+            $checkInTracking = $trackings->first(fn ($tracking) => $tracking->type === 'check_in');
+            $punchLocation = $checkInTracking?->location
+                ?? $trackings->first()?->location
+                ?? '';
+            $workLocation = $employeeItem?->officeModel?->name
+                ?: $employeeItem?->division?->name_division
+                ?: '';
+            $totalPunches = $trackings->count();
+            $checkOut = $attendance->time_out
+                && $attendance->time_out !== '00:00:00'
+                    ? $attendance->time_out
+                    : '';
+            if ($totalPunches === 0) {
+                $totalPunches = $checkOut ? 2 : 1;
+            }
+            $lateSeconds = $timeToSeconds($attendance->time_late);
+            $lateMinutes = $lateSeconds > 0 ? round($lateSeconds / 60, 2) : '';
+            $duration = $attendance->total_work_duration;
+            if (!$duration && $checkOut) {
+                $durationSeconds = max(0, $timeToSeconds($attendance->time_out) - $timeToSeconds($attendance->time_in));
+                $duration = sprintf('%02d:%02d:%02d', intdiv($durationSeconds, 3600), intdiv($durationSeconds % 3600, 60), $durationSeconds % 60);
+            }
+            $duration = $duration ?: '00:00:00';
+
+            $worksheet->setCellValue('A'.$row, $index);
+            $worksheet->setCellValue('B'.$row, $date->format('d/m/Y'));
+            $worksheet->setCellValue('C'.$row, strtoupper($date->copy()->locale(app()->getLocale())->translatedFormat('F')));
+            $worksheet->setCellValue('D'.$row, $workLocation);
+            $worksheet->setCellValue('E'.$row, $punchLocation ?: $workLocation);
+            $worksheet->setCellValue('F'.$row, $employeeItem?->employee_niks ?: '');
+            $worksheet->setCellValue('G'.$row, $employeeItem?->name ?: '');
+            $worksheet->setCellValue('H'.$row, substr((string) $attendance->time_in, 0, 5));
+            $worksheet->setCellValue('I'.$row, substr((string) $checkOut, 0, 5));
+            $worksheet->setCellValue('J'.$row, $totalPunches);
+            $worksheet->setCellValue('K'.$row, $duration);
+            $worksheet->setCellValue('L'.$row, $lateMinutes);
+            $worksheet->setCellValue('M'.$row, $lateSeconds > 0 ? 'TELAT' : 'WORK');
+            $row++;
+        }
+
+        $worksheet->getStyle('A2:M'.max(2, $row - 1))->applyFromArray([
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]],
+            'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $worksheet->getStyle('A2:C'.max(2, $row - 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $worksheet->getStyle('H2:M'.max(2, $row - 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        foreach (range('A', 'M') as $column) {
+            $worksheet->getColumnDimension($column)->setAutoSize(true);
+        }
+        $worksheet->getColumnDimension('G')->setWidth(24);
+        $worksheet->getColumnDimension('D')->setWidth(18);
+        $worksheet->getColumnDimension('E')->setWidth(20);
+
+        $fileName = 'ATTENDANCE_TRACKING_'.$year.'_'.strtoupper(Carbon::create($year, $month, 1)->locale(app()->getLocale())->translatedFormat('F')).'.xlsx';
+        $tempFileName = tempnam(sys_get_temp_dir(), 'attendance_tracking_');
+        (new Xlsx($spreadsheet))->save($tempFileName);
+
+        return response()->download($tempFileName, $fileName)->deleteFileAfterSend(true);
+    }
+
     public function editEmployeeAttendance(Request $request){
 
         try{

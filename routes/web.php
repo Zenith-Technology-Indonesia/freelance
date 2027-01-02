@@ -282,6 +282,7 @@ Route::middleware('auth', 'management')->group(function () {
     Route::get('/attendance_tracking/get-attendance-tracking-data', [AttendanceTrackingController::class, 'getAttendanceTrackingData'])->name('attendance_tracking.getAttendanceTrackingData');
     Route::get('/attendance_tracking/get-attendance-detail', [AttendanceTrackingController::class, 'getAttendanceDetail'])->name('attendance_tracking.getAttendanceDetail');
     Route::get('/attendance_tracking/export-attendance-monthly/attendance_{year}_{month}.xlsx', [AttendanceTrackingController::class, 'exportAttendanceMonthly'])->name('attendance_tracking.exportAttendanceMonthly');
+    Route::get('/attendance_tracking/export-attendance-tracking/attendance_{year}_{month}.xlsx', [AttendanceTrackingController::class, 'exportAttendanceTracking'])->name('attendance_tracking.exportAttendanceTracking');
     Route::post('/attendance_tracking/edit-employee-attendance', [AttendanceTrackingController::class, 'editEmployeeAttendance'])->name('attendance_tracking.editEmployeeAttendance');
 
     Route::get('/attendance-list', [AttendanceListController::class, 'showPage'])->name('attendance-list');
