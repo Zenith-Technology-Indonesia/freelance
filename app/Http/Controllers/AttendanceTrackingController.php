@@ -269,7 +269,7 @@ class AttendanceTrackingController extends Controller
 
         $monthFull = $month;
         $month = Carbon::parse($month)->format('n');
-        $year = Carbon::parse($year)->format('Y');
+        $year = (int) $year;
 
 
         $firstDayOfMonth = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
@@ -771,7 +771,7 @@ class AttendanceTrackingController extends Controller
         ]);
 
         $month = Carbon::parse($month)->format('n');
-        $year = Carbon::parse($year)->format('Y');
+        $year = (int) $year;
         $firstDayOfMonth = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $lastDayOfMonth = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
 
